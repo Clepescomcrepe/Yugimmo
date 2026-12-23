@@ -3152,7 +3152,7 @@ const d=SV[k-1];if(!d)return`<div style="${bs}"><div style="position:absolute;le
 const tp=dkG(d)[0],cc=DKC[(k-1)%4],on=k-1==SI;
 return`<div style="${bs}"><div style="position:absolute;right:6px;top:4px;font-size:9px;color:${on?'var(--yv-lm)':'#9fdcff'}">${on?'✔ EM USO':'DECK'}</div><div style="position:absolute;left:30px;top:20px;width:52px;height:70px;border-radius:4px;background:linear-gradient(135deg,${cc[0]},${cc[1]});border:1px solid #fff9;box-shadow:3px 3px 0 #0008,0 0 10px ${cc[0]}88"><div style="position:absolute;left:5px;right:5px;top:6px;height:34px;border-radius:2px;border:1px solid #fff8;${tp&&DB[tp[0]]?art(DB[tp[0]]):'background:#000'}"></div><div style="position:absolute;left:5px;right:5px;bottom:7px;height:10px;background:#0006;border-radius:2px"></div></div><div style="position:absolute;left:4px;right:4px;top:98px;text-align:center;font-size:12px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.n}</div><div style="position:absolute;left:0;right:0;top:116px;text-align:center;font-size:9px;opacity:.7">${cnt(d.d)} cartas</div></div>`}).join('');
 const bt=['Loja de Decks','Decks de Estrutura'].map((t,i)=>{const s=u.db===i;return`<div style="position:absolute;left:${300+i*168}px;top:302px;width:158px;height:32px;box-sizing:border-box;border-radius:4px;border:2px solid ${s?'var(--yv-lm)':'#fff8'};background:${s?'linear-gradient(#2f6bff,#12206e)':'#000'};${s?'box-shadow:0 0 10px #cdf72aaa;':''}color:var(--yv-lm);font-weight:bold;font-size:13px;line-height:28px;text-align:center">${t}</div>`}).join('');
-const info=cur?`<div style="position:absolute;left:18px;top:214px;width:270px;font-size:12px;line-height:1.5;border-left:3px solid var(--yv-lm);padding-left:8px;white-space:normal"><b style="font-size:14px">${cur.n}</b>${u.di-1==SI?' <span style="color:var(--yv-lm)">(em uso)</span>':''}<br>${cnt(cur.d)} cartas · Potência ${dkSt(cur).t}/100<br><span style="opacity:.7;font-size:11px">A: usar, ver cartas, renomear, duplicar ou excluir</span></div>`:(u.di==0?`<div style="position:absolute;left:18px;top:214px;width:270px;font-size:11px;line-height:1.5;border-left:3px solid var(--yv-lm);padding-left:8px;white-space:normal;opacity:.85">${nD?'Abra pacotinhos para ganhar novos decks (até 4 salvos).':'Nenhum deck salvo ainda. Abra pacotinhos para ganhar um deck e salve aqui (até 4). Sem deck salvo, as partidas usam um deck aleatório.'}</div>`:'');
+const info=cur?`<div style="position:absolute;left:18px;top:214px;width:270px;font-size:12px;line-height:1.5;border-left:3px solid var(--yv-lm);padding-left:8px;white-space:normal"><b style="font-size:14px">${cur.n}</b>${u.di-1==SI?' <span style="color:var(--yv-lm)">(em uso)</span>':''}<br>${cnt(cur.d)} cartas · Potência ${dkSt(cur).t}/100<br><span style="opacity:.7;font-size:11px">A: usar, ver cartas, renomear, duplicar, compartilhar ou excluir</span></div>`:(u.di==0?`<div style="position:absolute;left:18px;top:214px;width:270px;font-size:11px;line-height:1.5;border-left:3px solid var(--yv-lm);padding-left:8px;white-space:normal;opacity:.85">${nD?'Abra pacotinhos para ganhar novos decks (até 4 salvos).':'Nenhum deck salvo ainda. Abra pacotinhos para ganhar um deck e salve aqui (até 4). Sem deck salvo, as partidas usam um deck aleatório.'}</div>`:'');
 const dm=u.dm?`<div style="position:absolute;left:30px;top:120px;background:#000d;border:2px solid #ffd35c;padding:8px 14px;font-size:15px;line-height:1.6;white-space:pre;z-index:5">${u.dm.ph?"Excluir \""+SV[u.di-1].n+'"?\n':''}${(u.dm.ph?["Confirmar exclusão","Voltar"]:u.dm.it.map(x=>DMLf()[x])).map((t,k)=>(k==u.dm.i?HN:HF)+t).join('\n')}</div>`:'';
 h=`<div style="position:absolute;left:14px;top:8px;width:34px;height:34px;box-sizing:border-box;border:2px solid #fff;border-radius:50%;color:var(--yv-lm);font-size:24px;line-height:27px;text-align:center;font-weight:bold">‹</div><div style="position:absolute;left:58px;top:11px;font-size:20px;color:#fff">Meu Deck</div><div style="position:absolute;right:16px;top:13px;font-size:16px"><span style="display:inline-block;width:11px;height:15px;background:#fff;border-radius:2px;vertical-align:-2px;margin-right:6px"></span>${nD}/4</div><div style="position:absolute;left:0;right:0;top:46px;height:1px;background:linear-gradient(90deg,#fff8,#fff1)"></div>${tiles}${info}${bt}${dm}<div class="hint"${u.insp?' style="display:none"':''}>←→ mover · ↓ botões · A abrir pacotinho / opções do deck · B voltar</div>${u.insp?inspHTML(u.insp):''}`}}
 const oR=(u.scr=='game'&&V&&shown&&V!==shown)?collect():{};if(h!==_glH){_glH=h;patchGl($('gl'),h)}if(u.scr=='game'&&V){if(V!==shown){try{if(!shown)HX.reset();shown?(shown.rp&&!V.rp&&banner(V.spec?(V.turn?'TURNO DO ANFITRIÃO':'TURNO DO CONVIDADO'):V.turn?'SEU TURNO':'TURNO DO OPONENTE'),fxDiff(shown,V,oR)):(banner('DUELO!'),setTimeout(()=>{if(!V.rp)banner(V.spec?(V.turn?'TURNO DO ANFITRIÃO':'TURNO DO CONVIDADO'):V.turn?'SEU TURNO':'TURNO DO OPONENTE')},1500));fxHook()}catch(e){console.error(e)}shown=V}}else{shown=null;lastFxN=null}placeCu();fitIb()}
@@ -3793,7 +3793,7 @@ tg('Brilhos','glow'),tg('Partículas e raios','fx'),tg('Animações dos menus','
 function duelCfg(i){const it=cfgAll().map((x,k)=>[typeof x[0]=='function'?x[0]():x[0],()=>{try{x[1]()}catch(e){}duelCfg(k)}]);it.push(['Voltar ao duelo',null]);ui.menu={it,i:i||0,cfg:1}}
 const SUBS={
 duels:{t:'DUELOS',it:[['Partida rápida',()=>quickMatch()],['Cidade dos Duelistas',()=>duSoon()],['Criar sala',()=>createRoom()],['Entrar com código',()=>{ui.scr='code';ui.ci=0}],['Partidas ao vivo',()=>liveOpen()],['Desafio de bots',()=>{ui.scr='bots';ui.bi=Math.max(0,BOTS.findIndex(x=>x.n=='Yugi'))}],['Histórico de partidas',()=>mhOpen()],['Tabela de Classificação',()=>rkOpen()]]},
-extras:{t:'EXTRAS',it:[[()=>'Progressão · Nv '+PG.lv()+(PG.badge()?' ●':''),()=>{ui.scr='prog';ui.pt=1;ui.pi=0;ui.po=0;ui.pm=''}],['Álbum de cartas',()=>{albSync();ui.scr='alb';ui.ai=0;ui.insp=null}],['Histórico de duelos',()=>histOpen()],['Como jogar',()=>{ui.scr='help'}]]},
+extras:{t:'EXTRAS',it:[[()=>'Progressão · Nv '+PG.lv()+(PG.badge()?' ●':''),()=>{ui.scr='prog';ui.pt=1;ui.pi=0;ui.po=0;ui.pm=''}],['Álbum de cartas',()=>{albSync();ui.scr='alb';ui.ai=0;ui.insp=null}],['Histórico de duelos',()=>histOpen()],['Como jogar',()=>{ui.scr='help'}],['Instalar o jogo como app',()=>{if(window.installApp)installApp()}]]},
 settings:{t:'CONFIGURAÇÕES',it:[...cfgAll(),['Voltar',()=>{ui.scr='menu'}]]}
 };
 function pSub(b){const u=ui,S=SUBS[u.sub];if(u.sub=='duels'&&(b=='U'||b=='D'||b=='L'||b=='R')){u.si=duNav(u.si,b);return}if(b=='U')u.si=(u.si+S.it.length-1)%S.it.length;if(b=='D')u.si=(u.si+1)%S.it.length;if(b=='B')u.scr='menu';if(b=='A')S.it[u.si][1]()}
@@ -4132,11 +4132,11 @@ if(b=='U')u.dc=Math.max(0,u.dc-1);if(b=='D')u.dc=Math.min(L-1,u.dc+1);if(b=='R'&
 if(b=='B')u.dc=null;if(b=='A')u.insp={id:+g[u.dc][0]};return}
 if(u.dm){const m=u.dm,L=m.ph?2:m.it.length,k=u.di-1;if(b=='U')m.i=(m.i+L-1)%L;if(b=='D')m.i=(m.i+1)%L;if(b=='B'){u.dm=null;return}
 if(b=='A'){if(m.ph){if(m.i==0){SV.splice(k,1);if(SI>k)SI--;else if(SI==k)SI=0;if(SI>=SV.length)SI=0;saveSV();u.di=Math.min(u.di,SV.length)}u.dm=null}
-else{const a=m.it[m.i];if(a=='use'){SI=k;saveSV();u.dm=null}else if(a=='del')u.dm={i:0,ph:1,it:m.it};else if(a=='dup'){SV.push({n:(SV[k].n+' 2').slice(0,10),d:{...SV[k].d}});saveSV();u.dm=null;u.di=SV.length}else if(a=='ver'){u.dm=null;u.dc=0}else if(a=='ren'){u.sv={ph:'name',ren:k,n:SV[k].n.padEnd(10).slice(0,10).split(''),ci:0,i:0,rep:-1};u.scr='save';u.dm=null}else u.dm=null}}return}
+else{const a=m.it[m.i];if(a=='use'){SI=k;saveSV();u.dm=null}else if(a=='del')u.dm={i:0,ph:1,it:m.it};else if(a=='dup'){SV.push({n:(SV[k].n+' 2').slice(0,10),d:{...SV[k].d}});saveSV();u.dm=null;u.di=SV.length}else if(a=='shr'){u.dm=null;if(window.shareDeck)shareDeck(k)}else if(a=='ver'){u.dm=null;u.dc=0}else if(a=='ren'){u.sv={ph:'name',ren:k,n:SV[k].n.padEnd(10).slice(0,10).split(''),ci:0,i:0,rep:-1};u.scr='save';u.dm=null}else u.dm=null}}return}
 if(u.db!=null){if(b=='L'||b=='R')u.db=u.db?0:1;if(b=='U')u.db=null;if(b=='B')u.scr='menu';if(b=='A'){u.scr='loja';u.lj=0;u.ljm='';u.ljt=u.db?1:0}return}
 if(b=='L')u.di=Math.max(0,u.di-1);if(b=='R')u.di=Math.min(n,u.di+1);if(b=='D')u.db=0;if(b=='B')u.scr='menu';
-if(b=='A'){if(u.di==0)openPack();else u.dm={i:0,it:['use','ver','ren',SV.length<4?'dup':0,'del','back'].filter(x=>x)}}}
-const DMLf=()=>({use:"Usar este deck",ver:"Ver cartas",ren:"Renomear",dup:"Duplicar deck",del:"Excluir deck",back:"Voltar"});
+if(b=='A'){if(u.di==0)openPack();else u.dm={i:0,it:['use','ver','ren',SV.length<4?'dup':0,'shr','del','back'].filter(x=>x)}}}
+const DMLf=()=>({use:"Usar este deck",ver:"Ver cartas",ren:"Renomear",dup:"Duplicar deck",shr:"Compartilhar deck",del:"Excluir deck",back:"Voltar"});
 const dn=k=>('DECK '+k).padEnd(10).split(''),NC=' '+CH;
 // cancela a busca/sala sem recarregar a página
 function cancelWait(){if(LC!=null){RELOAD();return}JG++;if(QMX)QMX();QMX=null;RB.on=0;try{RB.p&&RB.p.destroy()}catch(e){}RB.p=null;ui.rid=null;ui.msg='';ui.code=['A','A','A','A','A'];ui.scr='menu';toMenu();draw()}
@@ -6574,29 +6574,21 @@ if(navigator.share)navigator.share({title:'Duelo',url}).catch(()=>{});else navig
 })();</script>
 <script>if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 
-<script>/* PWA: botão instalar + compartilhar/importar deck por link */
+<script>/* PWA + compartilhar/importar deck (chamados pelos menus do jogo) */
 (function(){
- const mkBtn=(label,bottom)=>{const b=document.createElement('button');b.textContent=label;
-  b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc('+bottom+'px + env(safe-area-inset-bottom,0px));z-index:99999;padding:12px 18px;border:0;border-radius:10px;background:#ffd35c;color:#111;font:bold 15px sans-serif;display:none;box-shadow:0 4px 18px #000a';
-  b.setAttribute('aria-label',label);document.body.appendChild(b);return b};
- let deferred=null;const bInstall=mkBtn('📲 Instalar o Yugimmo',12);
- addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;bInstall.style.display='block'});
- bInstall.onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;bInstall.style.display='none'};
- addEventListener('appinstalled',()=>{bInstall.style.display='none'});
-
+ let deferred=null;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+ window.installApp=async()=>{
+  if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){alert('O Yugimmo já está instalado neste aparelho.');return}
+  if(deferred){deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;return}
+  alert('Pra instalar: abra o menu do navegador (⋮) e toque em "Instalar app" ou "Adicionar à tela inicial".')};
  const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
  const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
- const bDeck=mkBtn('🔗 Compartilhar este deck',64);let msg='';
- setInterval(()=>{try{const show=(ui.scr=='deck'||ui.scr=='save')&&typeof SV!=='undefined'&&SV[SI];
-   bDeck.textContent=msg||'🔗 Compartilhar este deck';bDeck.style.display=show?'block':'none';if(!show)msg=''}catch(e){}},500);
- bDeck.onclick=()=>{try{const d=SV[SI];if(!d)return;
-   const code=enc({n:String(d.n||'Deck').slice(0,24),d:Object.entries(d.d).map(([i,q])=>[+i,q])});
-   const url=location.href.split('#')[0]+'#deck='+code;
+ window.shareDeck=k=>{try{const d=SV[k];if(!d)return;
+   const url=location.href.split('#')[0]+'#deck='+enc({n:String(d.n||'Deck').slice(0,24),d:Object.entries(d.d).map(([i,q])=>[+i,q])});
    if(navigator.share)navigator.share({title:'Deck Yugimmo: '+d.n,text:'Meu deck "'+d.n+'" no Yugimmo:',url}).catch(()=>{});
-   else navigator.clipboard.writeText(url).then(()=>{msg='Link do deck copiado!'}).catch(()=>prompt('Copie o link do deck:',url));
+   else navigator.clipboard.writeText(url).then(()=>alert('Link do deck "'+d.n+'" copiado!')).catch(()=>prompt('Copie o link do deck:',url));
   }catch(e){}};
-
- // importar deck vindo no link (#deck=...)
  try{const m=location.hash.match(/deck=([A-Za-z0-9_-]+)/);
   if(m){const o=dec(m[1]);const d={};let total=0;
    (o.d||[]).forEach(([i,q])=>{i=+i;q=Math.max(0,Math.min(+q||0,typeof capOf=='function'?capOf(i):3));
@@ -6605,10 +6597,8 @@ if(navigator.share)navigator.share({title:'Duelo',url}).catch(()=>{});else navig
    if(total>=10&&confirm('Importar o deck "'+String(o.n||'Deck').slice(0,24)+'" ('+total+' cartas)?'+(SV.length>=4?' Ele vai substituir o deck selecionado.':''))){
      const deck={n:String(o.n||'Deck importado').slice(0,24),d};
      if(SV.length>=4)SV[SI]=deck;else{SV.push(deck);SI=SV.length-1}
-     saveSV();alert('Deck "'+deck.n+'" importado e selecionado!');
-   }}
+     saveSV();alert('Deck "'+deck.n+'" importado e selecionado!')}}
  }catch(e){}
- // imagens decorativas sem alt não atrapalham leitor de tela
  try{const fix=()=>document.querySelectorAll('img:not([alt])').forEach(i=>i.alt='');
   new MutationObserver(()=>{clearTimeout(fix._t);fix._t=setTimeout(fix,800)}).observe(document.body,{childList:true,subtree:true});fix()}catch(e){}
 })();
