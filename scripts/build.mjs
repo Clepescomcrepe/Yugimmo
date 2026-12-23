@@ -5,7 +5,7 @@
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist/assets", { recursive: true });
-for (const f of ["index.html", "sw.js"]) cpSync(f, "dist/" + f);
+for (const f of ["index.html", "sw.js", "manifest.webmanifest"]) cpSync(f, "dist/" + f);
 cpSync("assets/peerjs-1.5.4.min.js", "dist/assets/peerjs-1.5.4.min.js");
 let n = 0;
 for (const f of readdirSync("assets-src")) {
