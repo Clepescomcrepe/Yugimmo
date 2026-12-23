@@ -26,7 +26,7 @@ export const createHandler = (storeFn) => async (req, context) => {
   // rate limit por IP (polling de 2 clientes na mesma rede é o uso normal)
   const ipKey = "rl/" + (await sha256(context?.ip || "sem-ip"));
   const ip = (await store.get(ipKey, { type: "json" }).catch(() => null)) || {};
-  ip.tok = Math.min(600, (ip.tok ?? 600) + Math.max(0, now - (ip.tokT ?? now)) / 250);
+  ip.tok = Math.min(1200, (ip.tok ?? 1200) + Math.max(0, now - (ip.tokT ?? now)) / 100);
   ip.tokT = now;
   if (ip.tok < 1) return json({ error: "devagar" }, 429, { "Retry-After": "5" });
   ip.tok -= 1;
