@@ -801,10 +801,9 @@ body::before{content:'';position:fixed;inset:-40px;background:url(assets/4a51ce0
 <style>/* ===== DUELO FODÁSTICO (estilo Master Duel) ===== */
 body.duel #stage::before{content:'';position:absolute;inset:0;z-index:38;pointer-events:none;
  background:
-  radial-gradient(90% 55% at 50% -10%,#7ab8ff33,transparent 60%),
-  radial-gradient(70% 45% at 50% 112%,#ff9a3c26,transparent 60%),
-  radial-gradient(120% 100% at 50% 50%,transparent 55%,#00000088 100%)}
-body.duel #stage::after{content:'';position:absolute;inset:-60px;z-index:39;pointer-events:none;opacity:.5;
+  radial-gradient(90% 55% at 50% -10%,#7ab8ff1f,transparent 60%),
+  radial-gradient(70% 45% at 50% 112%,#ff9a3c14,transparent 60%)}
+body.duel #stage::after{content:'';position:absolute;inset:-60px;z-index:39;pointer-events:none;opacity:.28;
  background-image:radial-gradient(2px 2px at 20px 30px,#ffe9a8cc,transparent),radial-gradient(1.6px 1.6px at 130px 90px,#9fd8ffbb,transparent),radial-gradient(2.4px 2.4px at 240px 40px,#fff8,transparent),radial-gradient(1.4px 1.4px at 330px 120px,#ffd35caa,transparent),radial-gradient(2px 2px at 430px 60px,#9fd8ff99,transparent),radial-gradient(1.6px 1.6px at 540px 100px,#ffe9a8aa,transparent);
  background-size:600px 180px;animation:duelDust 14s linear infinite}
 @keyframes duelDust{from{transform:translateY(30px)}to{transform:translateY(-150px)}}
@@ -820,8 +819,8 @@ body.duel #stage::after{content:'';position:absolute;inset:-60px;z-index:39;poin
 .fcw .pkw{filter:drop-shadow(0 0 26px #ffd35caa) drop-shadow(0 18px 30px #000)}
 #lpp{filter:drop-shadow(0 6px 16px #000a)}
 #lp1,#lp4{text-shadow:0 0 14px #ffffff88,0 2px 0 #000}
-#cu{border:2px solid #ffd35c!important;border-radius:8px;box-shadow:0 0 18px #ffd35c99,inset 0 0 18px #ffd35c44;animation:cuPulse .9s ease-in-out infinite alternate}
-@keyframes cuPulse{from{filter:brightness(1)}to{filter:brightness(1.7)}}
+#cu{display:none!important}
+.hc.cur{outline:none!important;box-shadow:0 10px 18px #000c,0 0 22px #ffd35cbb!important}
 .duelShake{animation:duelShake .45s ease-in-out}
 @keyframes duelShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-5px,-2px)}80%{transform:translate(4px,2px)}}
 .dmgNum{position:absolute;left:0;right:0;top:118px;z-index:70;text-align:center;font-size:54px;font-style:italic;font-weight:bold;color:#ff4747;text-shadow:0 0 22px #ff0000aa,0 4px 0 #000;pointer-events:none}
