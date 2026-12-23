@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Yugimmo</title>
 <meta name="description" content="Yugimmo: jogo de cartas de duelo no navegador, com modo história, coleção, ranking e multiplayer online.">
 <meta name="theme-color" content="#000000">
@@ -8,6 +8,11 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="assets/4a51ce07968f612e.webp">
 <link rel="icon" href="assets/4a51ce07968f612e.webp">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" as="image" href="assets/839518369086c44e.png"><link rel="preload" as="image" href="assets/a7c738ad11128526.png"><link rel="preload" as="image" href="assets/1026486f1ac30f72.png"><link rel="preload" as="image" href="assets/d07bc1488905f332.png"><link rel="preload" as="image" href="assets/47bc4af905d1fbb6.png"><link rel="preload" as="image" href="assets/b37d7cca931d0f7f.png"><link rel="preload" as="image" href="assets/ce6ee3d2e867d5ad.png"><link rel="preload" as="image" href="assets/4027a95e61b846b6.png"><link rel="preload" as="image" href="assets/a6003f475d51c416.png"><link rel="preload" as="image" href="assets/7e13030fb8534541.png"><link rel="preload" as="image" href="assets/ccf0b43d1e4d621d.png"><link rel="preload" as="image" href="assets/ee3b2b0e641c86c3.png"><link rel="preload" as="image" href="assets/4a51ce07968f612e.webp">
 <script>try{Object.keys(localStorage).forEach(k=>{const v=localStorage.getItem(k);if(v&&v.includes('Kuriboh Aliado'))localStorage.setItem(k,v.split('Kuriboh Aliado').join('Kuriboh Alado'))})}catch(e){}</script>
 <script src="assets/peerjs-1.5.4.min.js"></script>
@@ -16,7 +21,9 @@
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:'Courier New',monospace;font-weight:bold;color:#fff}
 #wrap{position:fixed;left:0;right:0;top:0;bottom:var(--ph,0);display:flex;align-items:center;justify-content:center}
 #stage{width:640px;height:360px;position:relative;flex:none;overflow:hidden;background:#000;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
-small{font-size:9px;display:block;opacity:.85}
+small{font-size:10px;display:block;opacity:.95}
+:focus-visible{outline:3px solid #ffd35c;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 #fb{position:absolute;left:8px;top:8px;width:104px;border:2px solid #dfe;border-radius:5px;background:#101c48;padding:2px 5px;font-size:12px}
 #oc{position:absolute;left:120px;right:150px;top:20px;text-align:center;font-size:9px;color:#9ff;background:#0008;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:5}
 #lg{position:absolute;left:120px;right:150px;top:6px;text-align:center;font-size:11px;color:#ffd35c}
@@ -6566,4 +6573,44 @@ const url=location.href.split('#')[0]+'#sala='+ui.code;
 if(navigator.share)navigator.share({title:'Duelo',url}).catch(()=>{});else navigator.clipboard.writeText(url).then(()=>{msg='Link copiado!'}).catch(()=>prompt('Copie o link:',url))};
 })();</script>
 <script>if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+
+<script>/* PWA: botão instalar + compartilhar/importar deck por link */
+(function(){
+ const mkBtn=(label,bottom)=>{const b=document.createElement('button');b.textContent=label;
+  b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc('+bottom+'px + env(safe-area-inset-bottom,0px));z-index:99999;padding:12px 18px;border:0;border-radius:10px;background:#ffd35c;color:#111;font:bold 15px sans-serif;display:none;box-shadow:0 4px 18px #000a';
+  b.setAttribute('aria-label',label);document.body.appendChild(b);return b};
+ let deferred=null;const bInstall=mkBtn('📲 Instalar o Yugimmo',12);
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;bInstall.style.display='block'});
+ bInstall.onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;bInstall.style.display='none'};
+ addEventListener('appinstalled',()=>{bInstall.style.display='none'});
+
+ const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+ const bDeck=mkBtn('🔗 Compartilhar este deck',64);let msg='';
+ setInterval(()=>{try{const show=(ui.scr=='deck'||ui.scr=='save')&&typeof SV!=='undefined'&&SV[SI];
+   bDeck.textContent=msg||'🔗 Compartilhar este deck';bDeck.style.display=show?'block':'none';if(!show)msg=''}catch(e){}},500);
+ bDeck.onclick=()=>{try{const d=SV[SI];if(!d)return;
+   const code=enc({n:String(d.n||'Deck').slice(0,24),d:Object.entries(d.d).map(([i,q])=>[+i,q])});
+   const url=location.href.split('#')[0]+'#deck='+code;
+   if(navigator.share)navigator.share({title:'Deck Yugimmo: '+d.n,text:'Meu deck "'+d.n+'" no Yugimmo:',url}).catch(()=>{});
+   else navigator.clipboard.writeText(url).then(()=>{msg='Link do deck copiado!'}).catch(()=>prompt('Copie o link do deck:',url));
+  }catch(e){}};
+
+ // importar deck vindo no link (#deck=...)
+ try{const m=location.hash.match(/deck=([A-Za-z0-9_-]+)/);
+  if(m){const o=dec(m[1]);const d={};let total=0;
+   (o.d||[]).forEach(([i,q])=>{i=+i;q=Math.max(0,Math.min(+q||0,typeof capOf=='function'?capOf(i):3));
+     if(DB[i]&&q>0){d[i]=q;total+=q}});
+   history.replaceState(null,'',location.pathname+location.search);
+   if(total>=10&&confirm('Importar o deck "'+String(o.n||'Deck').slice(0,24)+'" ('+total+' cartas)?'+(SV.length>=4?' Ele vai substituir o deck selecionado.':''))){
+     const deck={n:String(o.n||'Deck importado').slice(0,24),d};
+     if(SV.length>=4)SV[SI]=deck;else{SV.push(deck);SI=SV.length-1}
+     saveSV();alert('Deck "'+deck.n+'" importado e selecionado!');
+   }}
+ }catch(e){}
+ // imagens decorativas sem alt não atrapalham leitor de tela
+ try{const fix=()=>document.querySelectorAll('img:not([alt])').forEach(i=>i.alt='');
+  new MutationObserver(()=>{clearTimeout(fix._t);fix._t=setTimeout(fix,800)}).observe(document.body,{childList:true,subtree:true});fix()}catch(e){}
+})();
+</script>
 </body></html>
