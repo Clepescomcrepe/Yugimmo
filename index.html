@@ -855,11 +855,11 @@ body.cfgContrast #stage{filter:contrast(1.18) saturate(1.15)}
 </style>
 <script>/* ===== ACESSÓRIOS DA LOJA ===== */
 window.ACC=[
- {id:'slv-azul',tipo:'Protetor de carta',n:'Azul Real',pr:200,css:'radial-gradient(circle,#0a1a4a 0 24%,#2a5aff 26%,#081233 100%)'},
- {id:'slv-verm',tipo:'Protetor de carta',n:'Vermelho Rubi',pr:200,css:'radial-gradient(circle,#4a0a14 0 24%,#ff2a4a 26%,#330812 100%)'},
- {id:'slv-ouro',tipo:'Protetor de carta',n:'Dourado Lendário',pr:500,css:'radial-gradient(circle,#4a3608 0 24%,#ffd35c 26%,#6b4d08 100%)'},
- {id:'slv-galaxia',tipo:'Protetor de carta',n:'Galáxia',pr:800,css:'radial-gradient(circle at 30% 30%,#7a3aff 0 12%,#160a33 45%,#05021a 100%)'},
- {id:'slv-kuriboh',tipo:'Protetor de carta',n:'Kuriboh Fofo',pr:600,css:'radial-gradient(circle,#5a3a1a 0 30%,#a9743a 55%,#3a2410 100%)'},
+ {id:'slv-azul',tipo:'Protetor de carta',n:'Azul Real',pr:200,flt:'hue-rotate(195deg) saturate(2.2) brightness(1.05)'},
+ {id:'slv-verm',tipo:'Protetor de carta',n:'Vermelho Rubi',pr:200,flt:'hue-rotate(-32deg) saturate(2.6) brightness(1.05)'},
+ {id:'slv-ouro',tipo:'Protetor de carta',n:'Dourado Lendário',pr:500,flt:'saturate(1.9) brightness(1.35) contrast(1.1)'},
+ {id:'slv-galaxia',tipo:'Protetor de carta',n:'Galáxia',pr:800,flt:'hue-rotate(265deg) saturate(2.4) brightness(.95)'},
+ {id:'slv-kuriboh',tipo:'Protetor de carta',n:'Kuriboh Fofo',pr:600,flt:'sepia(.6) saturate(1.6) brightness(1.2)'},
  {id:'mat-ruinas',tipo:'Campo de duelo',n:'Ruínas Antigas',pr:300,field:1},
  {id:'mat-vulcao',tipo:'Campo de duelo',n:'Vulcão',pr:300,field:2},
  {id:'mat-gelo',tipo:'Campo de duelo',n:'Gelo Eterno',pr:300,field:3},
@@ -878,8 +878,8 @@ window.accApply=function(){
  document.querySelectorAll('.bk,.oh:not(.fu)').forEach(function(el){
   var isOpp=el.classList.contains('oh')||!!el.closest('.epile')||(mid&&el.getBoundingClientRect().top<mid-40&&!el.closest('.pile'));
   var s=isOpp?opp:mine;
-  if(s){el.style.setProperty('background',s.css,'important');el.style.setProperty('border','2px solid #ffd35c','important')}
-  else{el.style.removeProperty('background');el.style.removeProperty('border')}
+  if(s){el.style.setProperty('background','url(assets/839518369086c44e.png) center/100% 100% no-repeat','important');el.style.setProperty('filter',s.flt,'important');el.style.setProperty('border','2px solid #ffd35c','important')}
+  else{el.style.removeProperty('background');el.style.removeProperty('filter');el.style.removeProperty('border')}
  });
 };
 window.ljAccHTML=function(){
@@ -888,8 +888,8 @@ window.ljAccHTML=function(){
  +ACC.map(function(x,i){
   if(i<W0||i>=W0+8)return '';
   var own=x.pr===0||(a.own&&a.own[x.id]);
-  var eq=(x.css&&a.sleeve===x.id)||(x.field!=null&&a.mat===x.id);
-  var prev=x.css?('background:'+x.css):'background:linear-gradient(160deg,#2a3a6a,#0a0f22)';
+  var eq=(x.flt&&a.sleeve===x.id)||(x.field!=null&&a.mat===x.id);
+  var prev=x.flt?('background:url(assets/839518369086c44e.png) center/100% 100% no-repeat;filter:'+x.flt):'background:linear-gradient(160deg,#2a3a6a,#0a0f22)';
   return '<div class="subi'+(i===sel?' sel':'')+'" style="display:flex;align-items:center;gap:10px;padding:4px 10px">'
   +'<span style="width:30px;height:22px;flex:none;border:1px solid #ffffff44;border-radius:3px;'+prev+'"></span>'
   +'<span style="flex:1"><b>'+x.n+'</b> <small style="opacity:.65">'+x.tipo+'</small></span>'
@@ -908,7 +908,7 @@ window.ljAccNav=function(b){
   if(!moedas.gastar(x.pr)){u.ljm='Gemas insuficientes.';return}
   a.own[x.id]=1;u.ljm='Comprou '+x.n+'!';
  }else u.ljm='Equipou '+x.n+'!';
- if(x.css)a.sleeve=x.id;
+ if(x.flt)a.sleeve=x.id;
  if(x.field!=null){a.mat=x.id;try{FIELDM=x.field;localStorage.ycgField=x.field}catch(e){}}
  accSave(a);accApply();
 };
