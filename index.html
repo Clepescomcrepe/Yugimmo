@@ -853,6 +853,57 @@ body.cfgNoHint .hint{display:none!important}
 body.cfgCalm *,body.cfgCalm *::before,body.cfgCalm *::after{animation-duration:.01s!important;transition-duration:.01s!important}
 body.cfgContrast #stage{filter:contrast(1.18) saturate(1.15)}
 </style>
+<script>/* ===== ACESSÓRIOS DA LOJA ===== */
+window.ACC=[
+ {id:'slv-azul',tipo:'Protetor de carta',n:'Azul Real',pr:200,css:'radial-gradient(circle,#0a1a4a 0 24%,#2a5aff 26%,#081233 100%)'},
+ {id:'slv-verm',tipo:'Protetor de carta',n:'Vermelho Rubi',pr:200,css:'radial-gradient(circle,#4a0a14 0 24%,#ff2a4a 26%,#330812 100%)'},
+ {id:'slv-ouro',tipo:'Protetor de carta',n:'Dourado Lendário',pr:500,css:'radial-gradient(circle,#4a3608 0 24%,#ffd35c 26%,#6b4d08 100%)'},
+ {id:'slv-galaxia',tipo:'Protetor de carta',n:'Galáxia',pr:800,css:'radial-gradient(circle at 30% 30%,#7a3aff 0 12%,#160a33 45%,#05021a 100%)'},
+ {id:'slv-kuriboh',tipo:'Protetor de carta',n:'Kuriboh Fofo',pr:600,css:'radial-gradient(circle,#5a3a1a 0 30%,#a9743a 55%,#3a2410 100%)'},
+ {id:'mat-ruinas',tipo:'Campo de duelo',n:'Ruínas Antigas',pr:300,field:1},
+ {id:'mat-vulcao',tipo:'Campo de duelo',n:'Vulcão',pr:300,field:2},
+ {id:'mat-gelo',tipo:'Campo de duelo',n:'Gelo Eterno',pr:300,field:3},
+ {id:'mat-padrao',tipo:'Campo de duelo',n:'Arena Clássica',pr:0,field:0}
+];
+window.accGet=function(){try{return JSON.parse(localStorage.ycgAcc||'{}')}catch(e){return{}}};
+window.accSave=function(a){try{localStorage.ycgAcc=JSON.stringify(a)}catch(e){}};
+window.accApply=function(){
+ var a=accGet(),s=ACC.find(function(x){return x.id===a.sleeve});
+ var el=document.getElementById('accStyle');
+ if(!el){el=document.createElement('style');el.id='accStyle';document.head.appendChild(el)}
+ el.textContent=s?('.bk{background:'+s.css+'!important}'):'';
+};
+window.ljAccHTML=function(){
+ var a=accGet(),sel=ui.lja||0;
+ return '<div style="position:absolute;left:18px;top:58px;font-size:12px;border-left:3px solid #ffd35c;padding-left:6px">Protetores e campos · A comprar/equipar</div>'
+ +ACC.map(function(x,i){
+  var own=x.pr===0||(a.own&&a.own[x.id]);
+  var eq=(x.css&&a.sleeve===x.id)||(x.field!=null&&a.mat===x.id);
+  var prev=x.css?('background:'+x.css):'background:linear-gradient(160deg,#2a3a6a,#0a0f22)';
+  return '<div style="position:absolute;left:'+(18+(i%3)*206)+'px;top:'+(82+Math.floor(i/3)*76)+'px;width:196px;height:68px;box-sizing:border-box;border:2px solid '+(i===sel?'#ffd35c':'#ffffff33')+';border-radius:8px;overflow:hidden;background:#0009;display:flex">'
+  +'<span style="width:44px;flex:none;'+prev+';border-right:1px solid #ffffff33"></span>'
+  +'<span style="padding:5px 7px;font-size:11px;line-height:1.35"><small style="opacity:.65">'+x.tipo+'</small><br><b>'+x.n+'</b><br>'
+  +(eq?'<span style="color:#c6e835">Equipado</span>':own?'<span style="color:#8ef">Comprado · equipar</span>':'<span style="color:#ffd35c">'+x.pr+' Gemas</span>')
+  +'</span></div>'}).join('');
+};
+window.ljAccNav=function(b){
+ var u=ui;u.lja=u.lja||0;
+ if(b=='L')u.lja=(u.lja+ACC.length-1)%ACC.length;
+ if(b=='R')u.lja=(u.lja+1)%ACC.length;
+ if(b=='U')u.lja=(u.lja+ACC.length-1)%ACC.length;
+ if(b=='D')u.lja=(u.lja+1)%ACC.length;
+ if(b!='A')return;
+ var x=ACC[u.lja],a=accGet();a.own=a.own||{};
+ if(x.pr>0&&!a.own[x.id]){
+  if(!moedas.gastar(x.pr)){u.ljm='Gemas insuficientes.';return}
+  a.own[x.id]=1;u.ljm='Comprou '+x.n+'!';
+ }else u.ljm='Equipou '+x.n+'!';
+ if(x.css)a.sleeve=x.id;
+ if(x.field!=null){a.mat=x.id;try{FIELDM=x.field;localStorage.ycgField=x.field}catch(e){}}
+ accSave(a);accApply();
+};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',accApply);else accApply();
+</script>
 </head><body><div id="wrap"><div id="stage"><div id="gl"></div><div id="cu"></div><div id="fxl"></div><b id="snd">🔊</b></div></div>
 <b id="fsb" title="Tela cheia">⛶</b><div id="pad"><div id="dp"><b data-b="U">▲</b><b data-b="L">◀</b><b data-b="R">▶</b><b data-b="D">▼</b></div><div id="ab"><b data-b="B">B</b><b data-b="A">A</b></div><div id="st"><b data-b="S">START</b></div></div>
 <script>
@@ -3829,11 +3880,11 @@ function ljEstHTML(){const u=ui;return`<div style="position:absolute;left:18px;t
 const arte=[t.foco].concat(ljEstLista(t).map(x=>x[0])).filter((n,j,A)=>A.indexOf(n)==j).map(n=>IDS.find(id=>DB[id]&&DB[id].n===n)).filter(id=>id!=null&&DB[id].img).slice(0,3);
 return `<div style="position:absolute;left:${18+i*308}px;top:80px;width:294px;height:224px;box-sizing:border-box;border:2px solid ${i==u.lj?'#c6e835':'#ffffff44'};border-radius:10px;overflow:hidden;background:linear-gradient(#000 40%,#10315a)"><div style="padding:5px 8px;background:#000;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.n}</div><div style="display:flex;height:84px;gap:2px">${arte.map(id=>`<span style="flex:1;background:url(${imgU(DB[id])}) center 25%/cover;transform:skewX(-10deg) scale(1.08)"></span>`).join('')}</div><div style="padding:5px 8px;font-size:10.5px;line-height:13px;height:54px;overflow:hidden;white-space:normal">${t.d}<br><span style="color:#9fdcff">Foco: ${t.foco}</span></div><div style="text-align:center;margin-top:4px"><span style="display:inline-block;padding:4px 14px;background:#ffffff22;border-radius:4px">Deck de 40 cartas ${ljGema}<b style="color:#c6e835">${t.pr}</b></span></div></div>`}).join('')}
 function lojaHTML(){const u=ui,tab=u.ljt||0;let corpo;
-if(tab==1)corpo=ljEstHTML();else if(tab)corpo=`<div style="position:absolute;left:0;right:0;top:160px;text-align:center"><b style="font-size:18px">${LJ_TABS[tab]}</b><br><span style="opacity:.7">Em breve</span></div>`;
+if(tab==1)corpo=ljEstHTML();else if(tab==2)corpo=ljAccHTML();else if(tab)corpo=`<div style="position:absolute;left:0;right:0;top:160px;text-align:center"><b style="font-size:18px">${LJ_TABS[tab]}</b><br><span style="opacity:.7">Em breve</span></div>`;
 else corpo=`<div style="position:absolute;left:18px;top:58px;font-size:12px;border-left:3px solid #c6e835;padding-left:6px">Pacotes da Semana · ${ljDias()} dia(s) restante(s)</div>`+ljSemana().map((t,i)=>{const arte=ljPool(t).filter(id=>DB[id].img).slice(0,3);
 return `<div style="position:absolute;left:${18+i*308}px;top:80px;width:294px;height:224px;box-sizing:border-box;border:2px solid ${i==u.lj?'#c6e835':'#ffffff44'};border-radius:10px;overflow:hidden;background:linear-gradient(#000 40%,#3b1152)"><div style="padding:5px 8px;background:#000;font-weight:bold">${t.n}${t.raro?' <span style="color:#ffd35c">(Raro)</span>':''}</div><div style="display:flex;height:108px;gap:2px">${arte.map(id=>`<span style="flex:1;background:url(${imgU(DB[id])}) center 25%/cover;transform:skewX(-10deg) scale(1.08)"></span>`).join('')}</div><div style="padding:6px 8px;font-size:11px;height:28px">${t.d}. Deck de 40 cartas.</div><div style="text-align:center;margin-top:6px"><span style="display:inline-block;padding:4px 14px;background:#ffffff22;border-radius:4px">1 Pacote ${ljGema}<b style="color:#c6e835">${t.pr||LJ_PRECO}</b></span></div></div>`}).join('');
 return `<div style="position:absolute;left:14px;top:7px;font-weight:bold">Loja</div><div style="position:absolute;right:14px;top:6px;padding:2px 10px;background:#ffffff22;border-radius:4px;font-size:12px">${ljGema}${moedas.saldo()} Gemas</div><div class="pgtabs">${LJ_TABS.map((n,i)=>`<span class="${i==tab?'on':''}">${n}</span>`).join('')}</div>${corpo}<div style="position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:12px;color:#ff8">${u.ljm||''}</div><div class="hint">←→ aba · ↑↓ pacote · A comprar · B voltar</div>`}
-function pLoja(b){const u=ui;u.ljm='';if(b=='B'){u.scr='menu';return}if(b=='L')u.ljt=((u.ljt||0)+3)%4;if(b=='R')u.ljt=((u.ljt||0)+1)%4;if(u.ljt&&u.ljt!=1)return;
+function pLoja(b){const u=ui;u.ljm='';if(b=='B'){u.scr='menu';return}if(b=='L')u.ljt=((u.ljt||0)+3)%4;if(b=='R')u.ljt=((u.ljt||0)+1)%4;if(u.ljt==2){ljAccNav(b);return}if(u.ljt&&u.ljt!=1)return;
 if(b=='U'||b=='D')u.lj=u.lj?0:1;if(b!='A')return;const est=u.ljt==1,t=est?ljEstSem()[u.lj]:ljSemana()[u.lj];if(!t)return;
 if(!moedas.gastar(t.pr||LJ_PRECO)){u.ljm='Gemas insuficientes.';return}
 const c=est?newPack(null,ljEstIds(t)):newPack(t);albAdd(c);u.pk=PK.init(c);u.scr='pack'}
