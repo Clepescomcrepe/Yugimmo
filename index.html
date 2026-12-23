@@ -1371,7 +1371,7 @@ const TURN_API='';
 if(TURN_API){try{fetch(TURN_API).then(r=>r.json()).then(a=>{if(Array.isArray(a)&&a.length)PCFG.config.iceServers.push(...a)}).catch(()=>{})}catch(e){}}
 const mkPeer=id=>id?new Peer(id,PCFG):new Peer(PCFG);let JG=0,QMX=null;
 const ui={scr:'menu',mi:0,cur:{r:4,i:0},menu:null,atk:null,di:0,ci:0,code:['A','A','A','A','A'],msg:''};
-const REC=(()=>{try{return JSON.parse(localStorage.ycgRec||'{}')}catch(e){return{}}})();REC.w=REC.w||0;REC.l=REC.l||0;REC.s=REC.s||0;REC.rt=REC.rt||1200;REC.pk=Math.max(REC.pk||0,REC.rt);REC.n=REC.n||0;const SEASON_BASE=2026*12+11,seasonKey=()=>{const d=new Date();return d.getFullYear()*12+d.getMonth()};const seasonNum=()=>Math.max(1,seasonKey()-SEASON_BASE+1);if(REC.sk==null)REC.sk=seasonKey();if(seasonKey()>REC.sk){REC.rt=1200;REC.sk=seasonKey();try{localStorage.ycgRec=JSON.stringify(REC)}catch(e){}}/* Rating Elo (como no xadrez): K=40 nas 30 primeiras partidas, depois 20 *//* rating de cada bot: define também o nível da IA (botNivel) */
+const REC=(()=>{try{return JSON.parse(localStorage.ycgRec||'{}')}catch(e){return{}}})();REC.w=REC.w||0;REC.l=REC.l||0;REC.s=REC.s||0;REC.rt=REC.rt||1200;REC.pk=Math.max(REC.pk||0,REC.rt);REC.n=REC.n||0;const SEASON_BASE=2026*12+11,seasonKey=()=>{const d=new Date();return d.getFullYear()*12+d.getMonth()};const seasonNum=()=>Math.max(1,seasonKey()-SEASON_BASE+1);if(REC.sk==null)REC.sk=seasonKey();if(seasonKey()>REC.sk){if(REC.n>0)REC.srw={s:Math.max(1,seasonNum()-1),rt:REC.rt};REC.rt=1200;REC.sk=seasonKey();try{localStorage.ycgRec=JSON.stringify(REC)}catch(e){}}/* Rating Elo (como no xadrez): K=40 nas 30 primeiras partidas, depois 20 *//* rating de cada bot: define também o nível da IA (botNivel) */
 const BOT_RT={Weevil:500,Rex:700,Joey:900,Mai:1100,Bakura:1300,Pegasus:1650,Yugi:1800,Kaiba:1900,Syrus:600,Alexis:1200,Chazz:1400,Bastion:1500,Jaden:1700,Zane:1850,Itadaki:2100,'Stockfish':2500,Stromae:2000,Kyoma:1500,Clepes:1700};
 let botRt=0;
 const botNivel=r=>r<800?{velho:1,erro:.35}:r<1200?{velho:1,erro:.1}:r<1600?{t:350,w:1,b:3,deep:0,letal:0,erro:.15}:r<2000?{t:1400,w:2,b:7,deep:6,letal:1,erro:.04}:r<2400?{t:3200,w:4,b:12,deep:14,letal:1,erro:0}:{t:5000,w:4,b:14,deep:16,letal:1,erro:0};
@@ -1515,7 +1515,7 @@ function coins(){if(typeof S.coin!='number'){S.coin=AC.reduce((t,a)=>t+(S.ach[a.
 function pay(n){S.coin=coins()+n;save()}
 function spend(n){if(!(n>0)||coins()<n)return false;pay(-n);return true}
 /* titulo de Criador: concedido uma vez e salvo no progresso (S.ulw); sem ID fixo no codigo publico */
-window.moedas={saldo:coins,gastar:spend,tem:t=>S.tit.indexOf(t)>=0,titulo:t=>{if(S.tit.indexOf(t)<0)S.tit.push(t);S.eq=t;save()}};
+window.moedas={saldo:coins,gastar:spend,ganhar:pay,tem:t=>S.tit.indexOf(t)>=0,titulo:t=>{if(S.tit.indexOf(t)<0)S.tit.push(t);S.eq=t;save()}};
 function add(n,quiet){n=Math.max(0,Math.floor(n)||0);if(!n)return;const a=lvOf(S.xp).l;S.xp+=n;const b=lvOf(S.xp).l;for(let l=a+1;l<=b;l++)up(l);save();if(!quiet)chip(n)}
 function ev(k,n){n=n||1;roll();S.st[k]=(S.st[k]||0)+n;[S.d,S.w].forEach(g=>g.m.forEach(m=>{if(m.s==k&&m.p<m.g)m.p=Math.min(m.g,m.p+n)}));save()}
 window.evMis=ev;
@@ -1558,6 +1558,10 @@ const api={TABS,rows,claimable,left,roll,tick,end,
  nextTitle(){const l=lvOf(S.xp).l;return TT.find(t=>t[0]>l)||null},
  act:actRow,add,ev,check,dbg:{cur:()=>cur,Q,R,CAP_ACT}};
 return api})();
+// recompensa de fim de temporada: gemas pelo rank final da temporada anterior
+setTimeout(()=>{try{if(REC.srw){const r=rkOf(REC.srw.rt),g=[100,250,500,1000,2000][r];window.moedas.ganhar(g);
+ const s=REC.srw.s,rt=REC.srw.rt;delete REC.srw;try{localStorage.ycgRec=JSON.stringify(REC)}catch(e){}
+ alert('Temporada '+s+' encerrada! Você terminou em '+RK[r][0]+' ('+rt+' de rating) e ganhou '+g+' gemas. Nova temporada: rating de volta a 1200. Boa sorte!')}}catch(e){}},2500);
 // ---- telas de progressão ----
 function pProg(b){const u=ui,t=u.pt|0,n=PG.rows(t).length;if(b=='B'){u.scr='sub';return}
  if(b=='L'||b=='R'){u.pt=1+(t-1+(PG.TABS.length-1)+(b=='L'?-1:1))%(PG.TABS.length-1);u.pi=0;u.po=0;u.pm='';return}
