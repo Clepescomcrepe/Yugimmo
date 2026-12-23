@@ -1690,13 +1690,13 @@ function relayConn(room,role,alive){
  const c={open:true,_relay:1,peer:room,_h:{},_buf:[],_lock:null,_after:0,_seq:0,_last:Date.now(),_dead:0,
   on(ev,fn){(c._h[ev]=c._h[ev]||[]).push(fn);if(ev=='data'&&c._buf.length){const b=c._buf;c._buf=[];b.forEach(d=>{try{fn(d)}catch(e){}})}return c},
   _emit(ev,d){(c._h[ev]||[]).slice().forEach(f=>{try{f(d)}catch(e){}})},
-  send(msg){if(c._dead)return;c._q=(c._q||Promise.resolve()).then(()=>fetch('/.netlify/functions/relay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room,role,sid,seq:++c._seq,msg})})).catch(()=>{})},
-  close(){if(c._dead)return;c._dead=1;c.open=false;clearInterval(c._pi);clearInterval(c._hi);c._emit('close')}};
+  send(msg){if(c._dead)return;c._q=(c._q||Promise.resolve()).then(()=>fetch('/.netlify/functions/relay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room,role,sid,seq:++c._seq,msg})})).catch(()=>{});if(!(msg&&msg._ping)&&c._kick)c._kick()},
+  close(){if(c._dead)return;c._dead=1;c.open=false;clearTimeout(c._pi);clearInterval(c._hi);c._emit('close')}};
  const deliver=m=>{c._last=Date.now();if(m.msg&&m.msg._ping)return;
   if(c._h.data&&c._h.data.length)c._emit('data',m.msg);else c._buf.push(m.msg)};
- const poll=async()=>{if(c._dead||(alive&&!alive())){if(alive&&!alive())c.close();return}
+ const poll=async()=>{if(c._dead||c._polling)return;if(alive&&!alive()){c.close();return}c._polling=1;
   try{const u='/.netlify/functions/relay?room='+encodeURIComponent(room)+'&role='+other+(c._lock?'&sid='+c._lock+'&after='+c._after:'');
-   const r=await fetch(u);if(!r.ok)return;const d=await r.json();
+   const r=await fetch(u);const d=r.ok?await r.json():{msgs:[]};
    for(const m of (d.msgs||[])){
     if(!c._lock){ // descoberta: anfitrião trava no convidado que mandou o deck; convidado, no anfitrião que respondeu
       const hello=(Date.now()-m.t<25000)&&(role=='h'?(m.msg&&m.msg.deck):(m.msg&&(m.msg.swait||(m.msg.pf&&m.msg.hand))));
@@ -1707,8 +1707,11 @@ function relayConn(room,role,alive){
       break}
     if(m.sid===c._lock&&m.seq>c._after){c._after=m.seq;deliver(m)}}
   }catch(e){}
-  if(c._lock&&Date.now()-c._last>45000)c.close()}; // parceiro sumiu
- c._pi=setInterval(poll,650);poll();
+  c._polling=0;
+  if(c._lock&&Date.now()-c._last>45000){c.close();return} // parceiro sumiu
+  if(!c._dead)c._pi=setTimeout(poll,c._again?60:(c._lock?220:550));c._again=0};
+ c._kick=()=>{if(c._dead)return;if(c._polling){c._again=1;return}clearTimeout(c._pi);c._pi=setTimeout(poll,150)};
+ poll();
  c._hi=setInterval(()=>{if(!c._dead)c.send({_ping:1})},8000);
  return c}
 function relayHost(room,accept){
