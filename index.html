@@ -1364,7 +1364,7 @@ let peer,conn,host=false,St,V,U=0,specs=[],rmMe=0,rmOp=0,rmDeck=null;
 // ICE: vários STUN + TURN (relay) pra conectar mesmo em rede/4G que bloqueia conexão direta.
 // Se tiver seu próprio TURN (ex.: conta grátis em metered.ca), cole abaixo: {urls:'turn:...',username:'...',credential:'...'}
 const TURN_EXTRA=[];
-const PCFG={debug:0,config:{iceCandidatePoolSize:4,iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun2.l.google.com:19302'},{urls:'stun:stun3.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'},...TURN_EXTRA]}};
+const PCFG={debug:0,pingInterval:3000,config:{iceCandidatePoolSize:4,iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun2.l.google.com:19302'},{urls:'stun:stun3.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},{urls:['turn:openrelay.metered.ca:80?transport=udp','turn:openrelay.metered.ca:443?transport=udp','turn:openrelay.metered.ca:80?transport=tcp','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'},...TURN_EXTRA]}};
 // TURN próprio (o que mais resolve "não conectou" em 4G/Wi-Fi restrito): crie conta grátis em metered.ca, vá em TURN Server e cole aqui a URL
 // de credenciais, ex.: 'https://SEUAPP.metered.live/api/v1/turn/credentials?apiKey=SUACHAVE'. Deixe '' para não usar.
 const TURN_API='';
@@ -1667,19 +1667,65 @@ function pPack(b){if(!ui.pk)return;const r=PK.press(b);if(r=='exit'){ui.pk=null;
 const pkCard=(id,cur)=>{const d=DB[id];return`<div class="mc k${d.rp?'RP':d.xyz?(d.rxz?'X kXR':'X'):(d.rit||d.campo||d.lev||d.alu||d.exn)?'G':(d.sfu||d.fused)?(d.r=='Div'?'D':'R'):d.r=='Div'?'D':(d.t=='m'&&!/^Sem habilidade/i.test(d.d||''))?'D':d.t}${cur?' cur':''}" style="margin:3px"><div class="ar" style="${art(d)}"></div>${d.t=='m'?`<i>${d.a}</i><i>${d.h}</i>`:`<em>${TY[d.t]}</em>`}</div>`};
 function myDeck(){const x=SV[SI],d=x?{...x.d}:{};while(cnt(d)<40){const i=IDS[Math.random()*IDS.length|0];if((d[i]||0)<capOf(i))d[i]=(d[i]||0)+1}const a=[];for(const i in d)for(let k=0;k<d[i];k++)a.push(+i);return a}
 const rc=()=>Math.random().toString(36).slice(2,7).toUpperCase().padEnd(5,'X');
+
+// ===== RELAY (plano B): se o WebRTC não conectar (NAT de 4G, Wi-Fi restrito),
+// as mensagens do duelo passam por uma caixa postal no Netlify (polling curto).
+// A interface imita a DataConnection do PeerJS: send/on('data'|'close')/open/close.
+let _rlHost=null;
+function relayConn(room,role,alive){
+ const sid=Math.random().toString(36).slice(2,14),other=role=='h'?'g':'h';
+ const c={open:true,_relay:1,peer:room,_h:{},_buf:[],_lock:null,_after:0,_seq:0,_last:Date.now(),_dead:0,
+  on(ev,fn){(c._h[ev]=c._h[ev]||[]).push(fn);if(ev=='data'&&c._buf.length){const b=c._buf;c._buf=[];b.forEach(d=>{try{fn(d)}catch(e){}})}return c},
+  _emit(ev,d){(c._h[ev]||[]).slice().forEach(f=>{try{f(d)}catch(e){}})},
+  send(msg){if(c._dead)return;c._q=(c._q||Promise.resolve()).then(()=>fetch('/.netlify/functions/relay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room,role,sid,seq:++c._seq,msg})})).catch(()=>{})},
+  close(){if(c._dead)return;c._dead=1;c.open=false;clearInterval(c._pi);clearInterval(c._hi);c._emit('close')}};
+ const deliver=m=>{c._last=Date.now();if(m.msg&&m.msg._ping)return;
+  if(c._h.data&&c._h.data.length)c._emit('data',m.msg);else c._buf.push(m.msg)};
+ const poll=async()=>{if(c._dead||(alive&&!alive())){if(alive&&!alive())c.close();return}
+  try{const u='/.netlify/functions/relay?room='+encodeURIComponent(room)+'&role='+other+(c._lock?'&sid='+c._lock+'&after='+c._after:'');
+   const r=await fetch(u);if(!r.ok)return;const d=await r.json();
+   for(const m of (d.msgs||[])){
+    if(!c._lock){ // descoberta: anfitrião trava no convidado que mandou o deck; convidado, no anfitrião que respondeu
+      const hello=role=='h'?(m.msg&&m.msg.deck):(m.msg&&(m.msg.swait||(m.msg.pf&&m.msg.hand)));
+      if(!hello)continue;c._lock=m.sid;c._after=0;
+      // entrega tudo que já chegou desse parceiro, em ordem
+      const mine=(d.msgs||[]).filter(x=>x.sid===m.sid).sort((a,b)=>a.seq-b.seq);
+      for(const x of mine){if(x.seq>c._after){c._after=x.seq;deliver(x)}}
+      break}
+    if(m.sid===c._lock&&m.seq>c._after){c._after=m.seq;deliver(m)}}
+  }catch(e){}
+  if(c._lock&&Date.now()-c._last>45000)c.close()}; // parceiro sumiu
+ c._pi=setInterval(poll,650);poll();
+ c._hi=setInterval(()=>{if(!c._dead)c.send({_ping:1})},8000);
+ return c}
+function relayHost(room,accept){
+ try{_rlHost&&_rlHost.close()}catch(e){}
+ const c=relayConn(room,'h',()=>host&&ui.scr!='menu');_rlHost=c;
+ c.on('data',d=>{if(!c._acc){c._acc=1;accept(c,d)}else if(c._fd)c._fd(d)});
+ c.on('close',()=>{if(_rlHost===c)_rlHost=null});
+ return c}
+
 function createRoom(){host=true;const code=rc();ui.scr='wait';ui.code='.....';ui.msg='Criando sala...';draw();
-peer=mkPeer('ycg-'+code);const p=peer;
+let p=null;try{p=mkPeer('ycg-'+code)}catch(e){}peer=p;
+const accept=(c,first)=>{if(conn&&conn.open){addSpec(c);return}
+ try{RB.p&&RB.p.destroy()}catch(e){}RB.p=null;RB.on=0;
+ const old=conn;conn=c;if(old&&old!==c){try{old.close()}catch(e){}}
+ const onD=d=>{if(d&&d.ping)return;if(d&&d.pf)OPP=d.pf;if(d&&d.rm){rmGot(d);return}if(d&&d.deck&&!St)start(d.deck);else if(d&&d.k)act(1,d)};
+ if(c._relay)c._fd=onD;else c.on('data',onD);
+ c.on('close',()=>{if(conn===c)gone('Oponente saiu.')});
+ if(first)onD(first)};
+relayHost('ycg-'+code,accept);
+if(!p){ui.code=code;ui.msg='Envie o código ao oponente (B cancela)';draw();return}
 p.on('open',()=>{ui.code=code;ui.msg='Envie o código ao oponente (B cancela)';draw();roomBeacon('ycg-'+code)});
 // se o servidor de sinalização cair (celular em 2º plano, rede oscilando), reconecta: senão a sala fica "fantasma" e quem entra fica em "Conectando..." pra sempre
 p.on('disconnected',()=>{setTimeout(()=>{try{if(!p.destroyed&&p.disconnected)p.reconnect()}catch(e){}},800)});
-p.on('error',e=>{if(['network','server-error','socket-error','socket-closed'].includes(e.type)){setTimeout(()=>{try{if(!p.destroyed&&p.disconnected)p.reconnect()}catch(x){}},1500);return}ui.msg='Erro: '+e.type;draw()});
-p.on('connection',c=>{if(conn&&conn.open){addSpec(c);return}
- try{RB.p&&RB.p.destroy()}catch(e){}RB.p=null;RB.on=0;
- // conexão antiga que travou/caiu não pode ocupar a vaga: a nova tentativa substitui
- const old=conn;conn=c;if(old){try{old.close()}catch(e){}}
- c.on('data',d=>{if(d&&d.pf)OPP=d.pf;if(d&&d.rm){rmGot(d);return}if(d.deck&&!St)start(d.deck);else if(d.k)act(1,d)});c.on('close',()=>{if(conn===c)gone('Oponente saiu.')})})}
+p.on('error',e=>{if(['network','server-error','socket-error','socket-closed'].includes(e.type)){setTimeout(()=>{try{if(!p.destroyed&&p.disconnected)p.reconnect()}catch(x){}},1500);return}
+ if(e.type=='unavailable-id'&&ui.scr=='wait'&&!(conn&&conn.open)){setTimeout(()=>{if(ui.scr=='wait'&&host&&!(conn&&conn.open))createRoom()},600);return}
+ ui.msg='Erro: '+e.type;draw()});
+p.on('connection',c=>accept(c))}
 // vigia: mantém a sala registrada no servidor enquanto o app estiver aberto
 setInterval(()=>{try{if(host&&peer&&!peer.destroyed&&peer.disconnected)peer.reconnect()}catch(e){}},3000);
+setInterval(()=>{try{if(conn&&conn.open&&!conn._relay)conn.send({ping:1})}catch(e){}},10000);
 document.addEventListener('visibilitychange',()=>{try{if(!document.hidden&&host&&peer&&!peer.destroyed&&peer.disconnected)peer.reconnect()}catch(e){}});
 // ===== SALA CRIADA x PARTIDA RÁPIDA: a sala aberta anuncia um farol (ycg-rb-1..4); quem clica em Partida rápida entra nela =====
 const RB={p:null,on:0,busy:0};
@@ -1697,7 +1743,7 @@ function rbScan(found,none){let p,fin=0;const end=r=>{if(fin)return;fin=1;try{p&
 function join(){const code=ui.code.join('');host=false;ui.scr='wait';ui.code=code;const gen=++JG;let tries=0,done=0;const MAX=8,NF=10;
 const attempt=()=>{if(gen!==JG)return;tries++;ui.msg='Conectando...'+(tries>1?' (tentativa '+tries+'/'+MAX+')':'');draw();
  try{peer&&peer.destroy()}catch(e){}conn=null;
- const p=mkPeer();peer=p;let to=null,cc=null,nf=0;
+ let p=null;try{p=mkPeer()}catch(e){}peer=p;let to=null,cc=null,nf=0;if(!p){ui.msg='Conectando (rota alternativa)...';draw();return}
  const dead=()=>gen!==JG||done||p._dead;
  const ice=()=>{try{return cc&&cc.peerConnection?cc.peerConnection.iceConnectionState:''}catch(e){return''}};
  const fail=why=>{if(dead())return;const st=ice();p._dead=1;clearTimeout(to);try{p.destroy()}catch(e){}
@@ -1709,13 +1755,21 @@ const attempt=()=>{if(gen!==JG)return;tries++;ui.msg='Conectando...'+(tries>1?' 
   clearTimeout(to);to=setTimeout(()=>fail('tempo esgotado'),14000);
   c.on('error',()=>{if(!c._x)fail('conexão')});
   c.on('open',()=>{if(dead()||c!==cc)return;clearTimeout(to);to=setTimeout(()=>fail('sem resposta do anfitrião'),15000);conn=c;preloadDeck(myDeck());c.send({deck:myDeck(),pf:myProf()})});
-  c.on('data',d=>{if(c!==cc)return;if(d&&d.rmh){rmOp=1;draw();return}if(d&&d.rfs){dhGot(d);return}clearTimeout(to);done=1;if(d.swait){ui.msg='Sala cheia: você é espectador. Aguardando o duelo...';draw();return}rmChk(d);V=d;ui.scr='game';ui.menu=null;ui.atk=null;clampC();draw();if(d.spec&&!c._a){c._a=1;try{c.send({ack:1})}catch(e){}}});
+  c.on('data',d=>{if(c!==cc&&!done)return;onData(d,c);if(0){if(d&&d.rmh){rmOp=1;draw();return}if(d&&d.rfs){dhGot(d);return}clearTimeout(to);done=1;if(d.swait){ui.msg='Sala cheia: você é espectador. Aguardando o duelo...';draw();return}rmChk(d);V=d;ui.scr='game';ui.menu=null;ui.atk=null;clampC();draw();if(d.spec&&!c._a){c._a=1;try{c.send({ack:1})}catch(e){}}}});
   c.on('close',()=>{if(c._x)return;if(done&&peer===p)gone('Conexão encerrada.');else fail('conexão fechou')})};
  to=setTimeout(()=>fail('servidor não respondeu'),12000);
  p.on('error',e=>{if(dead())return;
   if(e.type=='peer-unavailable'){if(nf>=NF){fail('peer-unavailable');return}clearTimeout(to);ui.msg='Procurando a sala... ('+nf+'/'+NF+')';draw();to=setTimeout(dial,1500);return}
   if(['network','server-error','socket-error','socket-closed','webrtc'].includes(e.type))fail(e.type);else{clearTimeout(to);p._dead=1;ui.msg='Erro: '+e.type+' (confira o código; B cancela)';draw()}});
  p.on('open',()=>{if(dead())return;dial()})};
+const onData=(d,c)=>{if(d&&d.ping)return;if(done&&conn!==c)return;if(d&&d.rmh){rmOp=1;draw();return}if(d&&d.rfs){dhGot(d);return}if(!done){done=1;conn=c;if(c._relay){try{peer&&peer.destroy()}catch(e){}}else if(rc_)rc_.close()}if(d.swait){ui.msg='Sala cheia: você é espectador. Aguardando o duelo...';draw();return}rmChk(d);V=d;ui.scr='game';ui.menu=null;ui.atk=null;clampC();draw();if(d.spec&&!c._a){c._a=1;try{c.send({ack:1})}catch(e){}}};
+let rc_=null;
+setTimeout(()=>{if(gen!==JG||done)return;ui.msg='Conectando (rota alternativa)...';draw();
+ rc_=relayConn(ui.rid||('ycg-'+code),'g',()=>gen===JG);
+ rc_.on('data',d=>onData(d,rc_));
+ rc_.on('close',()=>{if(done&&conn===rc_)gone('Conexão encerrada.')});
+ preloadDeck(myDeck());rc_.send({deck:myDeck(),pf:myProf()});
+ setTimeout(()=>{if(!done&&rc_&&conn!==rc_)rc_.close()},40000)},5000);
 attempt()}
 
 // ===== PARTIDA RÁPIDA: pareia 2 jogadores sem código; sem ninguém em 10–20s, joga contra o bot =====
@@ -1730,18 +1784,18 @@ if(typeof Peer=='undefined'){return}
 const found=()=>{fin=true;clearTimeout(tm);ui.msg='Oponente encontrado!';draw()};
 const tryHost=i=>{if(fin)return;if(i>SLOTS){return bot_()}
  host=true;const p=mkPeer('ycg-qm-'+i);peer=p;let opened=0;
- p.on('open',()=>{opened=1;if(fin){p.destroy();return}});
+ p.on('open',()=>{opened=1;if(fin){p.destroy();return}});p.on('disconnected',()=>{setTimeout(()=>{try{if(!fin&&!p.destroyed&&p.disconnected)p.reconnect()}catch(e){}},800)});
  p.on('error',e=>{if(fin)return;if(e.type=='unavailable-id'&&!opened){try{p.destroy()}catch(x){}tryJoin(i)}else if(!opened){try{p.destroy()}catch(x){}tryHost(i+1)}});
  p.on('connection',c=>{if(conn&&conn.open){addSpec(c);return}if(fin||conn){try{c.close()}catch(x){}return}
   conn=c;found();c.on('data',d=>{if(d&&d.pf)OPP=d.pf;if(d&&d.rm){rmGot(d);return}if(d.deck&&!St)start(d.deck);else if(d.k)act(1,d)});c.on('close',()=>gone('Oponente saiu.'))})};
 const tryJoin=i=>{if(fin)return;host=false;const p=mkPeer();peer=p;let ok=0;
  const next=()=>{if(ok||fin)return;try{p.destroy()}catch(x){}tryHost(i+1)};
- const to=setTimeout(next,6000);
+ const to=setTimeout(next,9000);
  p.on('error',()=>{clearTimeout(to);next()});
  p.on('open',()=>{if(fin)return;const c=p.connect('ycg-qm-'+i,{reliable:true});
   c.on('error',()=>{clearTimeout(to);next()});
   c.on('open',()=>{if(fin){c.close();return}ok=1;clearTimeout(to);conn=c;found();preloadDeck(myDeck());c.send({deck:myDeck(),pf:myProf()})});
-  c.on('data',d=>{if(d&&d.rmh){rmOp=1;draw();return}if(d&&d.rfs){dhGot(d);return}rmChk(d);V=d;ui.scr='game';ui.menu=null;ui.atk=null;clampC();draw()});
+  c.on('data',d=>{if(d&&d.ping)return;if(d&&d.rmh){rmOp=1;draw();return}if(d&&d.rfs){dhGot(d);return}rmChk(d);V=d;ui.scr='game';ui.menu=null;ui.atk=null;clampC();draw()});
   c.on('close',()=>{if(ok)gone('Conexão encerrada.')})})};
 rbScan(rid=>{if(fin)return;fin=true;clearTimeout(tm);ui.rid=rid;ui.code=['S','A','L','A','!'];ui.msg='Sala encontrada!';join()},()=>tryHost(1))}
 // ===== REVANCHE ONLINE: os dois apertam B na tela final -> novo duelo; se um sair (A), o outro vai ao menu =====
@@ -4045,6 +4099,7 @@ const dn=k=>('DECK '+k).padEnd(10).split(''),NC=' '+CH;
 // cancela a busca/sala sem recarregar a página
 function cancelWait(){if(LC!=null){RELOAD();return}JG++;if(QMX)QMX();QMX=null;RB.on=0;try{RB.p&&RB.p.destroy()}catch(e){}RB.p=null;ui.rid=null;ui.msg='';ui.code=['A','A','A','A','A'];ui.scr='menu';toMenu();draw()}
 function toMenu(){
+try{_rlHost&&_rlHost.close()}catch(e){}_rlHost=null;
 if(LC!=null){RELOAD();return}
 try{if(conn)conn.close()}catch(e){}
 try{if(peer)peer.destroy()}catch(e){}
