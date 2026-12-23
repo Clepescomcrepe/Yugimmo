@@ -18,7 +18,7 @@
 <script src="assets/peerjs-1.5.4.min.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
-html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:'Courier New',monospace;font-weight:bold;color:#fff}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:'Trebuchet MS','Segoe UI',Roboto,Arial,sans-serif;font-weight:bold;color:#fff}
 #wrap{position:fixed;left:0;right:0;top:0;bottom:var(--ph,0);display:flex;align-items:center;justify-content:center}
 #stage{width:640px;height:360px;position:relative;flex:none;overflow:hidden;background:#000;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
 small{font-size:10px;display:block;opacity:.95}
@@ -829,6 +829,25 @@ body.duel #stage::after{content:'';position:absolute;inset:-60px;z-index:39;poin
 .sumBeam{position:absolute;left:50%;top:6%;width:90px;height:52%;margin-left:-45px;z-index:64;pointer-events:none;
  background:linear-gradient(180deg,transparent,#ffe9a866 55%,#ffd35ccc);filter:blur(3px);
  -webkit-mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}
+</style>
+<style>/* ===== DESIGN SYSTEM ELITE ===== */
+html,body,#stage{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+body{font-weight:600}
+#stage{text-shadow:0 1px 2px #000c}
+.dh,.big,.ctr,.bn{letter-spacing:.06em}
+.dh{color:#ffd35c!important;text-shadow:0 0 14px #ffd35c66,0 2px 0 #000}
+.hint{left:50%!important;right:auto!important;transform:translateX(-50%);width:max-content;max-width:96%;white-space:nowrap;
+ padding:3px 14px;border-radius:999px;background:#05070d99;border:1px solid #ffffff2e;backdrop-filter:blur(6px);opacity:1!important;color:#dfe8ff}
+.dl>div{padding:2px 8px;border-radius:6px}
+.dl .c2{background:linear-gradient(90deg,#2749b8cc,#0a1a4a66)!important;color:#fff!important;box-shadow:inset 3px 0 0 #ffd35c,0 4px 14px #0008}
+#ib{background:linear-gradient(180deg,#12264acc,#050b18e6)!important;border:1px solid #5ad2ff88!important;border-radius:10px!important;
+ box-shadow:0 10px 28px #000b,0 0 18px #29d855,inset 0 1px 0 #ffffff2e!important;backdrop-filter:blur(6px)}
+#lpp>div{clip-path:polygon(8px 0,100% 0,100% 100%,0 100%,0 8px);border-radius:4px!important;box-shadow:0 8px 20px #000a,inset 0 1px 0 #ffffff40}
+.m2b,.m2pf{box-shadow:0 14px 34px #000b,inset 0 1px 0 #ffffff30}
+.m2gm{backdrop-filter:blur(6px);box-shadow:0 8px 20px #0009}
+::selection{background:#ffd35c;color:#111}
+*::-webkit-scrollbar{width:6px;height:6px}*::-webkit-scrollbar-thumb{background:#ffd35c88;border-radius:3px}*::-webkit-scrollbar-track{background:#0006}
+button{font-family:inherit}
 </style>
 </head><body><div id="wrap"><div id="stage"><div id="gl"></div><div id="cu"></div><div id="fxl"></div><b id="snd">🔊</b></div></div>
 <b id="fsb" title="Tela cheia">⛶</b><div id="pad"><div id="dp"><b data-b="U">▲</b><b data-b="L">◀</b><b data-b="R">▶</b><b data-b="D">▼</b></div><div id="ab"><b data-b="B">B</b><b data-b="A">A</b></div><div id="st"><b data-b="S">START</b></div></div>
@@ -5550,7 +5569,7 @@ let busy=0;setInterval(async()=>{
 },1000);
 })();</script>
 <style>/* ===== TUTORIAL INTERATIVO (Kuriboh) ===== */
-#tut{position:absolute;inset:0;z-index:75;pointer-events:none;font-family:'Courier New',monospace;font-weight:bold}
+#tut{position:absolute;inset:0;z-index:75;pointer-events:none;font-family:'Trebuchet MS','Segoe UI',Roboto,Arial,sans-serif;font-weight:bold}
 #tut,#tut *{box-sizing:border-box}
 .tHL{position:absolute;display:none;border:2px solid #ffd35c;border-radius:7px;box-shadow:0 0 12px #ffd35c,inset 0 0 10px #ffd35c66;animation:tHLp .6s ease-in-out infinite alternate}
 @keyframes tHLp{to{box-shadow:0 0 3px #ffd35c,inset 0 0 3px #ffd35c66;border-color:#fff}}
@@ -5577,7 +5596,7 @@ let busy=0;setInterval(async()=>{
 .tNx.off{visibility:hidden}
 @keyframes tNb{to{opacity:.25}}
 .tToast{position:absolute;left:50%;top:6px;transform:translateX(-50%);display:none;padding:3px 12px;border:2px solid #ff6a5a;border-radius:10px;background:#3a0a0af0;color:#ffd0c8;font-size:12px;white-space:nowrap;z-index:5}
-#tutm{position:absolute;inset:0;z-index:80;background:#000c;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Courier New',monospace;font-weight:bold}
+#tutm{position:absolute;inset:0;z-index:80;background:#000c;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Trebuchet MS','Segoe UI',Roboto,Arial,sans-serif;font-weight:bold}
 #tutm .box{width:440px;padding:12px 18px 14px;border:2px solid #5ad2ff;border-radius:11px;background:linear-gradient(#17327a,#0a1538);box-shadow:0 0 22px #29d9,inset 0 0 12px #0008;pointer-events:auto}
 #tutm .av{width:64px;height:64px;margin:-44px auto 4px;border:3px solid #ffd35c;border-radius:9px;background:#000 center/cover no-repeat;box-shadow:0 0 12px #ffd35c}
 #tutm h3{margin:0 0 6px;color:#ffd35c;font-size:19px;letter-spacing:1.5px}
@@ -6362,7 +6381,7 @@ window.draw=function(){
  return r};
 })();</script>
 <style>
-#qz{position:absolute;inset:0;z-index:20;background:radial-gradient(ellipse at 30% 10%,#0b3a4a,#041620 60%,#02080e);font-family:'Courier New',monospace;font-weight:bold;color:#fff;overflow:hidden}
+#qz{position:absolute;inset:0;z-index:20;background:radial-gradient(ellipse at 30% 10%,#0b3a4a,#041620 60%,#02080e);font-family:'Trebuchet MS','Segoe UI',Roboto,Arial,sans-serif;font-weight:bold;color:#fff;overflow:hidden}
 #qz .qt{position:absolute;left:14px;top:8px;font-size:12px;color:#7fe9ff;letter-spacing:1px}
 #qz .qt i{font-style:normal;animation:qzd 1.2s steps(4) infinite}
 @keyframes qzd{0%{opacity:.2}50%{opacity:1}100%{opacity:.2}}
