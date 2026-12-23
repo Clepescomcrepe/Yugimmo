@@ -806,7 +806,7 @@ body::before{content:'';position:fixed;inset:-40px;background:url(assets/4a51ce0
 .subh{height:26px;line-height:26px;padding:0 12px;font-size:15px;color:#fff;background:linear-gradient(90deg,#141c38,#05070f);border-bottom:1px solid #ffffff26;letter-spacing:.04em}
 .subbk{display:inline-block;width:18px;height:18px;line-height:16px;text-align:center;border:1px solid #ffffff55;border-radius:50%;margin-right:8px;color:#ffd35c}
 .subl{padding:8px 10px;display:flex;flex-direction:column;gap:4px}
-.subi{padding:3px 10px;font-size:13px;color:#e8ecf8;background:linear-gradient(90deg,#ffffff14,#ffffff05);border:1px solid #ffffff1f;clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%)}
+.subi{padding:2px 10px;font-size:13px;color:#e8ecf8;background:linear-gradient(90deg,#ffffff14,#ffffff05);border:1px solid #ffffff1f;clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%)}
 .subi.sel{color:#ffd35c;background:linear-gradient(90deg,#2749b8cc,#0a1a4a66);border-color:#ffd35c88;box-shadow:inset 3px 0 0 #ffd35c}
 </style>
 </head><body><div id="wrap"><div id="stage"><div id="gl"></div><div id="cu"></div><div id="fxl"></div><b id="snd">🔊</b></div></div>
@@ -3821,7 +3821,7 @@ extras:{t:'EXTRAS',it:[[()=>'Progressão · Nv '+PG.lv()+(PG.badge()?' ●':''),
 settings:{t:'CONFIGURAÇÕES',it:[...cfgAll(),['Voltar',()=>{ui.scr='menu'}]]}
 };
 function pSub(b){const u=ui,S=SUBS[u.sub];if(u.sub=='duels'&&(b=='U'||b=='D'||b=='L'||b=='R')){u.si=duNav(u.si,b);return}if(b=='U')u.si=(u.si+S.it.length-1)%S.it.length;if(b=='D')u.si=(u.si+1)%S.it.length;if(b=='B')u.scr='menu';if(b=='A')S.it[u.si][1]()}
-function subDraw(){if(ui.sub=='duels')return duelosHTML();const S=SUBS[ui.sub],W0=Math.max(0,Math.min(ui.si-6,S.it.length-14));return`<div class="subp"><div class="subh"><span class="subbk">‹</span>${S.t}</div><div class="subl">${S.it.map((x,k)=>k<W0||k>=W0+14?'':`<div class="subi${k==ui.si?' sel':''}">${k==ui.si?HN:HF}${typeof x[0]=='function'?x[0]():x[0]}</div>`).join('')}</div></div><div class="hint">↑↓ escolher · A confirmar · B voltar</div>`}
+function subDraw(){if(ui.sub=='duels')return duelosHTML();const S=SUBS[ui.sub],W0=Math.max(0,Math.min(ui.si-5,S.it.length-11));return`<div class="subp"><div class="subh"><span class="subbk">‹</span>${S.t}</div><div class="subl">${S.it.map((x,k)=>k<W0||k>=W0+11?'':`<div class="subi${k==ui.si?' sel':''}">${k==ui.si?HN:HF}${typeof x[0]=='function'?x[0]():x[0]}</div>`).join('')}</div></div><div class="hint">↑↓ escolher · A confirmar · B voltar</div>`}
 
 // ===== ABA DUELOS ESTILO MASTER DUEL =====
 const DU_POS=[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]];
