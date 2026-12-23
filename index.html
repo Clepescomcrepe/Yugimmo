@@ -809,6 +809,50 @@ body::before{content:'';position:fixed;inset:-40px;background:url(assets/4a51ce0
 .subi{padding:2px 10px;font-size:13px;color:#e8ecf8;background:linear-gradient(90deg,#ffffff14,#ffffff05);border:1px solid #ffffff1f;clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%)}
 .subi.sel{color:#ffd35c;background:linear-gradient(90deg,#2749b8cc,#0a1a4a66);border-color:#ffd35c88;box-shadow:inset 3px 0 0 #ffd35c}
 </style>
+<script>/* ===== CONFIGURAÇÕES EXTRAS ===== */
+(function(){
+var K='ycgCfgX',C={};
+try{C=JSON.parse(localStorage[K]||'{}')}catch(e){}
+function save(){try{localStorage[K]=JSON.stringify(C)}catch(e){}}
+var THEMES=[['Azul noite','#0a0e24'],['Preto','#000000'],['Roxo','#160a2e'],['Vinho','#240a14'],['Verde escuro','#06231a']];
+window.cfgApply=function(){
+ document.body.style.background=(THEMES[C.theme||0]||THEMES[0])[1];
+ document.body.classList.toggle('cfgNoHint',!!C.noHint);
+ document.body.classList.toggle('cfgCalm',!!C.calm);
+ document.body.classList.toggle('cfgContrast',!!C.contrast);
+ var pad=document.getElementById('pad');
+ if(pad){pad.style.transform='scale('+(C.padSize||1)+')';pad.style.opacity=(C.padOp==null?1:C.padOp)}
+ var st=document.getElementById('stage');
+ if(st)st.style.fontSize=(C.fontBig?17:15)+'px';
+};
+window.cfgExtra=function(){
+ var tg=function(n,k){return [function(){return n+': '+(C[k]?'ligado':'desligado')},function(){C[k]=C[k]?0:1;save();cfgApply()}]};
+ return [
+  [function(){return 'Tema do fundo: '+THEMES[C.theme||0][0]},function(){C.theme=((C.theme||0)+1)%THEMES.length;save();cfgApply()}],
+  [function(){return 'Tamanho dos controles: '+Math.round((C.padSize||1)*100)+'%'},function(){var v=[0.8,1,1.2,1.4];C.padSize=v[(v.indexOf(C.padSize||1)+1)%v.length];save();cfgApply()}],
+  [function(){return 'Opacidade dos controles: '+Math.round((C.padOp==null?1:C.padOp)*100)+'%'},function(){var v=[1,0.8,0.6,0.4];C.padOp=v[(v.indexOf(C.padOp==null?1:C.padOp)+1)%v.length];save();cfgApply()}],
+  tg('Vibrar ao confirmar','vibrate'),
+  tg('Ocultar dicas de controle','noHint'),
+  tg('Reduzir animações','calm'),
+  tg('Alto contraste','contrast'),
+  tg('Fonte maior','fontBig'),
+  ['Limpar cache do jogo',function(){if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})});alert('Cache limpo! Feche e abra o jogo para baixar tudo de novo.')}],
+  ['Exportar meu save (código)',function(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('ycg')===0)d[k]=localStorage.getItem(k)}var code=btoa(unescape(encodeURIComponent(JSON.stringify(d))));if(navigator.clipboard)navigator.clipboard.writeText(code);prompt('Seu código de save (copie e guarde):',code)}],
+  ['Importar save (código)',function(){var code=prompt('Cole seu código de save:');if(!code)return;try{var d=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));Object.keys(d).forEach(function(k){if(k.indexOf('ycg')===0)localStorage.setItem(k,d[k])});alert('Save importado! O jogo vai recarregar.');location.reload()}catch(e){alert('Código inválido.')}}]
+ ];
+};
+document.addEventListener('pointerdown',function(e){
+ if(C.vibrate&&navigator.vibrate&&e.target.closest&&e.target.closest('#pad'))navigator.vibrate(18);
+},true);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',cfgApply);else cfgApply();
+setTimeout(cfgApply,800);
+})();
+</script>
+<style>
+body.cfgNoHint .hint{display:none!important}
+body.cfgCalm *,body.cfgCalm *::before,body.cfgCalm *::after{animation-duration:.01s!important;transition-duration:.01s!important}
+body.cfgContrast #stage{filter:contrast(1.18) saturate(1.15)}
+</style>
 </head><body><div id="wrap"><div id="stage"><div id="gl"></div><div id="cu"></div><div id="fxl"></div><b id="snd">🔊</b></div></div>
 <b id="fsb" title="Tela cheia">⛶</b><div id="pad"><div id="dp"><b data-b="U">▲</b><b data-b="L">◀</b><b data-b="R">▶</b><b data-b="D">▼</b></div><div id="ab"><b data-b="B">B</b><b data-b="A">A</b></div><div id="st"><b data-b="S">START</b></div></div>
 <script>
@@ -3810,6 +3854,7 @@ return[
 [()=>'Gráficos (predefinição): '+(window.gfxName?gfxName():'Média'),()=>{if(window.gfxCycle)gfxCycle()}],
 [()=>'Resolução: '+Math.round((g('res')||1)*100)+'%',()=>{const c=g('res')||1;if(window.gfxSet)gfxSet('res',c>.9?.75:c>.6?.5:1)}],
 tg('Brilhos','glow'),tg('Partículas e raios','fx'),tg('Animações dos menus','anim'),tg('Sombras','sh'),tg('Arte de fundo','bg'),tg('Pular abertura','skip'),
+...window.cfgExtra(),
 [()=>'FPS e ping: '+(fpsOn()?'mostrar':'ocultar'),()=>{if(window.fpsSet)window.fpsSet(!fpsOn())}],
 [()=>'Tela cheia: '+(document.fullscreenElement?'sim':'não'),()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen().catch(()=>{});else d.documentElement.requestFullscreen().catch(()=>{})}],
 ['Restaurar gráficos padrão',()=>{if(window.gfxReset)gfxReset();if(window.camName&&camName()!='Clássica')camCycle();if(window.camName&&camName()!='Clássica')camCycle()}]
@@ -6627,6 +6672,7 @@ if(navigator.share)navigator.share({title:'Duelo',url}).catch(()=>{});else navig
   new MutationObserver(()=>{clearTimeout(fix._t);fix._t=setTimeout(fix,800)}).observe(document.body,{childList:true,subtree:true});fix()}catch(e){}
 })();
 </script>
+
 
 
 </body></html>
