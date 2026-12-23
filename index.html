@@ -838,7 +838,7 @@ window.cfgExtra=function(){
   tg('Fonte maior','fontBig'),
   ['Limpar cache do jogo',function(){if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})});alert('Cache limpo! Feche e abra o jogo para baixar tudo de novo.')}],
   ['Exportar meu save (código)',function(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('ycg')===0)d[k]=localStorage.getItem(k)}var code=btoa(unescape(encodeURIComponent(JSON.stringify(d))));if(navigator.clipboard)navigator.clipboard.writeText(code);prompt('Seu código de save (copie e guarde):',code)}],
-  ['Importar save (código)',function(){var code=prompt('Cole seu código de save:');if(!code)return;try{var d=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));Object.keys(d).forEach(function(k){if(k.indexOf('ycg')===0)localStorage.setItem(k,d[k])});alert('Save importado! O jogo vai recarregar.');location.reload()}catch(e){alert('Código inválido.')}}]
+  ['Importar save (código)',function(){if(!confirm('Importar um save substitui decks e progresso atuais. Continuar?')){try{draw()}catch(e){}return}var code=prompt('Cole seu código de save (cancelar para voltar):');if(!code){try{draw()}catch(e){}return}try{var d=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));Object.keys(d).forEach(function(k){if(k.indexOf('ycg')===0)localStorage.setItem(k,d[k])});alert('Save importado! O jogo vai recarregar.');location.reload()}catch(e){alert('Código inválido.');try{draw()}catch(_){}}}]
  ];
 };
 document.addEventListener('pointerdown',function(e){
