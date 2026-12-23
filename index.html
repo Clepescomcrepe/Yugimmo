@@ -786,10 +786,10 @@ body.lc #pad,body.lc #fsb,body.lc #snd{display:none!important}
 .zrm{position:absolute;left:14px;top:84px;width:612px;height:230px;box-sizing:border-box;border:2px dashed #ffffff55;background:#0b122088;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 30px;font-size:12px;line-height:1.5;white-space:normal}
 </style>
 <style>/* visual mobile: fundo ambiente + controles de vidro */
-body{background:radial-gradient(120% 90% at 50% 0%,#1b2450 0%,#0a0e24 45%,#04050d 100%)}
-body::before{content:'';position:fixed;inset:-40px;background:url(assets/4a51ce07968f612e.webp) center/cover no-repeat;filter:blur(38px) brightness(.32) saturate(1.3);opacity:.55;pointer-events:none}
+body{background:#0a0e24}
+body::before{display:none}
 #wrap{z-index:1}
-#stage{border:1px solid #ffffff26;border-radius:8px;box-shadow:0 18px 70px #000c,0 0 0 1px #000,0 0 90px #2a3a8a55}
+#stage{border:1px solid #ffffff26;border-radius:8px;box-shadow:0 10px 34px #0009}
 #pad{z-index:50}
 #pad b{background:#0b1226a6;border:1px solid #ffffff40;border-radius:14px;opacity:.94;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);box-shadow:0 6px 18px #0009,inset 0 1px 0 #ffffff2e;color:#eef2ff}
 #pad b:active{background:#3a4a8acc;transform:scale(.96)}
@@ -820,7 +820,7 @@ body.duel #stage::after{content:'';position:absolute;inset:-60px;z-index:39;poin
 #lpp{filter:drop-shadow(0 6px 16px #000a)}
 #lp1,#lp4{text-shadow:0 0 14px #ffffff88,0 2px 0 #000}
 #cu{display:none!important}
-.hc.cur{outline:none!important;box-shadow:0 10px 18px #000c,0 0 22px #ffd35cbb!important}
+.hc.cur{outline:3px solid #ffd35c!important;outline-offset:2px;border-radius:6px;box-shadow:0 10px 18px #000c,0 0 22px #ffd35cbb!important}
 .duelShake{animation:duelShake .45s ease-in-out}
 @keyframes duelShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-5px,-2px)}80%{transform:translate(4px,2px)}}
 .dmgNum{position:absolute;left:0;right:0;top:118px;z-index:70;text-align:center;font-size:54px;font-style:italic;font-weight:bold;color:#ff4747;text-shadow:0 0 22px #ff0000aa,0 4px 0 #000;pointer-events:none}
