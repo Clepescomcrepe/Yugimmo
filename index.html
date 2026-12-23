@@ -1668,6 +1668,19 @@ const pkCard=(id,cur)=>{const d=DB[id];return`<div class="mc k${d.rp?'RP':d.xyz?
 function myDeck(){const x=SV[SI],d=x?{...x.d}:{};while(cnt(d)<40){const i=IDS[Math.random()*IDS.length|0];if((d[i]||0)<capOf(i))d[i]=(d[i]||0)+1}const a=[];for(const i in d)for(let k=0;k<d[i];k++)a.push(+i);return a}
 const rc=()=>Math.random().toString(36).slice(2,7).toUpperCase().padEnd(5,'X');
 
+
+// ===== TELEMETRIA ANÔNIMA: contadores agregados (conexão, partidas, cartas jogadas).
+// Sem ID de jogador nem dado pessoal; envio em lote a cada 30 s.
+const TEL={ev:{},cards:{}};
+function tel(e){TEL.ev[e]=(TEL.ev[e]||0)+1}
+function telCard(n){if(n)TEL.cards[n]=(TEL.cards[n]||0)+1}
+function telFlush(){if(!Object.keys(TEL.ev).length&&!Object.keys(TEL.cards).length)return;
+ const body=JSON.stringify(TEL);TEL.ev={};TEL.cards={};
+ try{if(navigator.sendBeacon&&navigator.sendBeacon('/.netlify/functions/telemetry',new Blob([body],{type:'application/json'})))return}catch(e){}
+ try{fetch('/.netlify/functions/telemetry',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).catch(()=>{})}catch(e){}}
+setInterval(telFlush,30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)telFlush()});
+
 // ===== RELAY (plano B): se o WebRTC não conectar (NAT de 4G, Wi-Fi restrito),
 // as mensagens do duelo passam por uma caixa postal no Netlify (polling curto).
 // A interface imita a DataConnection do PeerJS: send/on('data'|'close')/open/close.
@@ -1686,7 +1699,7 @@ function relayConn(room,role,alive){
    const r=await fetch(u);if(!r.ok)return;const d=await r.json();
    for(const m of (d.msgs||[])){
     if(!c._lock){ // descoberta: anfitrião trava no convidado que mandou o deck; convidado, no anfitrião que respondeu
-      const hello=role=='h'?(m.msg&&m.msg.deck):(m.msg&&(m.msg.swait||(m.msg.pf&&m.msg.hand)));
+      const hello=(Date.now()-m.t<25000)&&(role=='h'?(m.msg&&m.msg.deck):(m.msg&&(m.msg.swait||(m.msg.pf&&m.msg.hand))));
       if(!hello)continue;c._lock=m.sid;c._after=0;
       // entrega tudo que já chegou desse parceiro, em ordem
       const mine=(d.msgs||[]).filter(x=>x.sid===m.sid).sort((a,b)=>a.seq-b.seq);
@@ -1705,9 +1718,9 @@ function relayHost(room,accept){
  c.on('close',()=>{if(_rlHost===c)_rlHost=null});
  return c}
 
-function createRoom(){host=true;const code=rc();ui.scr='wait';ui.code='.....';ui.msg='Criando sala...';draw();
+function createRoom(){tel('room_create');host=true;const code=rc();ui.scr='wait';ui.code='.....';ui.msg='Criando sala...';draw();
 let p=null;try{p=mkPeer('ycg-'+code)}catch(e){}peer=p;
-const accept=(c,first)=>{if(conn&&conn.open){addSpec(c);return}
+const accept=(c,first)=>{if(conn&&conn.open){addSpec(c);return}tel(c._relay?'room_relay':'room_p2p');
  try{RB.p&&RB.p.destroy()}catch(e){}RB.p=null;RB.on=0;
  const old=conn;conn=c;if(old&&old!==c){try{old.close()}catch(e){}}
  const onD=d=>{if(d&&d.ping)return;if(d&&d.pf)OPP=d.pf;if(d&&d.rm){rmGot(d);return}if(d&&d.deck&&!St)start(d.deck);else if(d&&d.k)act(1,d)};
@@ -1747,7 +1760,7 @@ const attempt=()=>{if(gen!==JG)return;tries++;ui.msg='Conectando...'+(tries>1?' 
  const dead=()=>gen!==JG||done||p._dead;
  const ice=()=>{try{return cc&&cc.peerConnection?cc.peerConnection.iceConnectionState:''}catch(e){return''}};
  const fail=why=>{if(dead())return;const st=ice();p._dead=1;clearTimeout(to);try{p.destroy()}catch(e){}
-  if(tries>=MAX){ui.msg=(why=='peer-unavailable'?'Sala não encontrada':'Não conseguiu conectar ('+why+(st?' · rede: '+st:'')+')')+'. Confira o código e se o anfitrião está na tela da sala. (B volta)';draw();return}
+  if(tries>=MAX){tel('join_fail');ui.msg=(why=='peer-unavailable'?'Sala não encontrada':'Não conseguiu conectar ('+why+(st?' · rede: '+st:'')+')')+'. Confira o código e se o anfitrião está na tela da sala. (B volta)';draw();return}
   setTimeout(attempt,600)};
  // procura a sala no MESMO peer (não recria a conexão com o servidor a cada falha)
  const dial=()=>{if(dead())return;nf++;try{if(cc){cc._x=1;cc.close()}}catch(e){}
@@ -1762,41 +1775,56 @@ const attempt=()=>{if(gen!==JG)return;tries++;ui.msg='Conectando...'+(tries>1?' 
   if(e.type=='peer-unavailable'){if(nf>=NF){fail('peer-unavailable');return}clearTimeout(to);ui.msg='Procurando a sala... ('+nf+'/'+NF+')';draw();to=setTimeout(dial,1500);return}
   if(['network','server-error','socket-error','socket-closed','webrtc'].includes(e.type))fail(e.type);else{clearTimeout(to);p._dead=1;ui.msg='Erro: '+e.type+' (confira o código; B cancela)';draw()}});
  p.on('open',()=>{if(dead())return;dial()})};
-const onData=(d,c)=>{if(d&&d.ping)return;if(done&&conn!==c)return;if(d&&d.rmh){rmOp=1;draw();return}if(d&&d.rfs){dhGot(d);return}if(!done){done=1;conn=c;if(c._relay){try{peer&&peer.destroy()}catch(e){}}else if(rc_)rc_.close()}if(d.swait){ui.msg='Sala cheia: você é espectador. Aguardando o duelo...';draw();return}rmChk(d);V=d;ui.scr='game';ui.menu=null;ui.atk=null;clampC();draw();if(d.spec&&!c._a){c._a=1;try{c.send({ack:1})}catch(e){}}};
+const onData=(d,c)=>{if(d&&d.ping)return;if(done&&conn!==c)return;if(d&&d.rmh){rmOp=1;draw();return}if(d&&d.rfs){dhGot(d);return}if(!done){done=1;conn=c;tel(c._relay?'join_relay':'join_p2p');if(c._relay){try{peer&&peer.destroy()}catch(e){}}else if(rc_)rc_.close()}if(d.swait){ui.msg='Sala cheia: você é espectador. Aguardando o duelo...';draw();return}rmChk(d);V=d;ui.scr='game';ui.menu=null;ui.atk=null;clampC();draw();if(d.spec&&!c._a){c._a=1;try{c.send({ack:1})}catch(e){}}};
 let rc_=null;
 setTimeout(()=>{if(gen!==JG||done)return;ui.msg='Conectando (rota alternativa)...';draw();
  rc_=relayConn(ui.rid||('ycg-'+code),'g',()=>gen===JG);
  rc_.on('data',d=>onData(d,rc_));
  rc_.on('close',()=>{if(done&&conn===rc_)gone('Conexão encerrada.')});
- preloadDeck(myDeck());rc_.send({deck:myDeck(),pf:myProf()});
+ preloadDeck(myDeck());rc_.send({deck:myDeck(),pf:myProf()});const rdi=setInterval(()=>{if(done||gen!==JG){clearInterval(rdi);return}rc_.send({deck:myDeck(),pf:myProf()})},8000);
  setTimeout(()=>{if(!done&&rc_&&conn!==rc_)rc_.close()},40000)},5000);
 attempt()}
 
 // ===== PARTIDA RÁPIDA: pareia 2 jogadores sem código; sem ninguém em 10–20s, joga contra o bot =====
-function quickMatch(){
+function quickMatch(){tel('qm_start');
 const SLOTS=4,WAIT=10000+Math.random()*10000;let fin=false,tm=null;
 ui.scr='wait';ui.code='...';ui.msg="Procurando oponente... (B cancela)";draw();
-const kill=()=>{try{peer&&peer.destroy()}catch(e){}peer=null;conn=null};
-const bot_=()=>{if(fin)return;fin=true;clearTimeout(tm);kill();BOTSEL=null;botRnd=RND_NICKS[Math.random()*RND_NICKS.length|0];startBot()};
+const kill=()=>{try{_rlHost&&_rlHost.close()}catch(e){}_rlHost=null;try{peer&&peer.destroy()}catch(e){}peer=null;conn=null};
+const bot_=()=>{if(fin)return;tel('qm_bot');fin=true;clearTimeout(tm);kill();BOTSEL=null;botRnd=RND_NICKS[Math.random()*RND_NICKS.length|0];startBot()};
 tm=setTimeout(bot_,WAIT);
 QMX=()=>{fin=true;clearTimeout(tm)};
-if(typeof Peer=='undefined'){return}
 const found=()=>{fin=true;clearTimeout(tm);ui.msg='Oponente encontrado!';draw()};
+const acceptQM=(c,first)=>{if(conn&&conn.open){addSpec(c);return}if(fin&&conn!==c){try{c.close()}catch(x){}return}
+ conn=c;tel(c._relay?'qm_relay':'qm_p2p');found();
+ const onD=d=>{if(d&&d.ping)return;if(d&&d.pf)OPP=d.pf;if(d&&d.rm){rmGot(d);return}if(d&&d.deck&&!St)start(d.deck);else if(d&&d.k)act(1,d)};
+ if(c._relay)c._fd=onD;else c.on('data',onD);
+ c.on('close',()=>{if(conn===c)gone('Oponente saiu.')});
+ if(first)onD(first)};
 const tryHost=i=>{if(fin)return;if(i>SLOTS){return bot_()}
- host=true;const p=mkPeer('ycg-qm-'+i);peer=p;let opened=0;
+ host=true;relayHost('ycg-qm-'+i,acceptQM);
+ let p=null;try{p=mkPeer('ycg-qm-'+i)}catch(e){}peer=p;let opened=0;
+ if(!p){setTimeout(()=>{if(!fin&&!conn)tryJoin(i)},5000);return}
  p.on('open',()=>{opened=1;if(fin){p.destroy();return}});p.on('disconnected',()=>{setTimeout(()=>{try{if(!fin&&!p.destroyed&&p.disconnected)p.reconnect()}catch(e){}},800)});
  p.on('error',e=>{if(fin)return;if(e.type=='unavailable-id'&&!opened){try{p.destroy()}catch(x){}tryJoin(i)}else if(!opened){try{p.destroy()}catch(x){}tryHost(i+1)}});
- p.on('connection',c=>{if(conn&&conn.open){addSpec(c);return}if(fin||conn){try{c.close()}catch(x){}return}
-  conn=c;found();c.on('data',d=>{if(d&&d.pf)OPP=d.pf;if(d&&d.rm){rmGot(d);return}if(d.deck&&!St)start(d.deck);else if(d.k)act(1,d)});c.on('close',()=>gone('Oponente saiu.'))})};
-const tryJoin=i=>{if(fin)return;host=false;const p=mkPeer();peer=p;let ok=0;
- const next=()=>{if(ok||fin)return;try{p.destroy()}catch(x){}tryHost(i+1)};
+ p.on('connection',c=>acceptQM(c))};
+const tryJoin=i=>{if(fin)return;host=false;try{_rlHost&&_rlHost.close()}catch(e){}_rlHost=null;let p=null;try{p=mkPeer()}catch(e){}peer=p;let ok=0,rc=null;
+ const next=()=>{if(ok||fin)return;try{rc&&rc.close()}catch(x){}try{p&&p.destroy()}catch(x){}tryHost(i+1)};
  const to=setTimeout(next,9000);
- p.on('error',()=>{clearTimeout(to);next()});
- p.on('open',()=>{if(fin)return;const c=p.connect('ycg-qm-'+i,{reliable:true});
-  c.on('error',()=>{clearTimeout(to);next()});
-  c.on('open',()=>{if(fin){c.close();return}ok=1;clearTimeout(to);conn=c;found();preloadDeck(myDeck());c.send({deck:myDeck(),pf:myProf()})});
-  c.on('data',d=>{if(d&&d.ping)return;if(d&&d.rmh){rmOp=1;draw();return}if(d&&d.rfs){dhGot(d);return}rmChk(d);V=d;ui.scr='game';ui.menu=null;ui.atk=null;clampC();draw()});
-  c.on('close',()=>{if(ok)gone('Conexão encerrada.')})})};
+ const onData=(d,c)=>{if(d&&d.ping)return;if(ok&&conn!==c)return;if(d&&d.rmh){rmOp=1;draw();return}if(d&&d.rfs){dhGot(d);return}
+  if(!ok){ok=1;clearTimeout(to);conn=c;tel(c._relay?'qm_relay':'qm_p2p');found();if(c._relay){try{p&&p.destroy()}catch(x){}}else if(rc)rc.close()}
+  rmChk(d);V=d;ui.scr='game';ui.menu=null;ui.atk=null;clampC();draw()};
+ rc=relayConn('ycg-qm-'+i,'g',()=>!fin||conn===rc);
+ rc.on('data',d=>onData(d,rc));
+ rc.on('close',()=>{if(ok&&conn===rc)gone('Conexão encerrada.')});
+ preloadDeck(myDeck());rc.send({deck:myDeck(),pf:myProf()});
+ const rdi=setInterval(()=>{if(ok||fin){clearInterval(rdi);return}rc.send({deck:myDeck(),pf:myProf()})},8000);
+ if(!p)return;
+ p.on('error',()=>{});
+ p.on('open',()=>{if(fin||ok)return;const c=p.connect('ycg-qm-'+i,{reliable:true});
+  c.on('error',()=>{});
+  c.on('open',()=>{if(fin||ok){c.close();return}ok=1;clearTimeout(to);conn=c;tel('qm_p2p');found();try{rc.close()}catch(x){}preloadDeck(myDeck());c.send({deck:myDeck(),pf:myProf()})});
+  c.on('data',d=>onData(d,c));
+  c.on('close',()=>{if(ok&&conn===c)gone('Conexão encerrada.')})})};
 rbScan(rid=>{if(fin)return;fin=true;clearTimeout(tm);ui.rid=rid;ui.code=['S','A','L','A','!'];ui.msg='Sala encontrada!';join()},()=>tryHost(1))}
 // ===== REVANCHE ONLINE: os dois apertam B na tela final -> novo duelo; se um sair (A), o outro vai ao menu =====
 const ended=()=>(St&&St.win!=null)||(V&&V.win!=null&&!V.spec);
@@ -1806,7 +1834,7 @@ function rmChk(d){if(V&&V.win!=null&&d&&d.win==null&&!d.spec)rmReset()}
 function rmTry(){if(host&&rmMe&&rmOp&&rmDeck){const g=rmDeck;rmReset();start(g)}}
 function rmGot(d){if(!ended())return;rmOp=1;rmDeck=d.deck;rmTry();draw()}
 function rmClick(){if(rmMe||!conn)return;rmMe=1;try{host?conn.send({rmh:1}):conn.send({rm:1,deck:myDeck(),pf:myProf()})}catch(e){}if(host)rmTry();draw()}
-const snd=a=>{if(V&&V.spec)return;host?act(0,a):conn.send(a)};
+const snd=a=>{if(V&&V.spec)return;try{if(a&&(a.k=='sum'||a.k=='use')&&V.hand&&V.hand[a.i])telCard(DB[V.hand[a.i].id].n);else if(a&&a.k=='ab'&&V.mon&&V.mon[a.s])telCard(DB[V.mon[a.s].id].n)}catch(e){}host?act(0,a):conn.send(a)};
 
 
 // ===== HISTÓRICO DE DUELOS (últimos 10) + REPLAY =====
@@ -1820,7 +1848,7 @@ function dhSave(m){let a=[];try{a=JSON.parse(localStorage.ycgHist||'[]')}catch(e
  for(;;){try{localStorage.ycgHist=JSON.stringify(a);return}catch(e){if(a.length<=1)return;a.pop()}}}
 function dhRec(){const D=DH;if(!D.on||D.done||!St||D.fr.length>=600)return;
  const f=JSON.stringify(dhFrame(0));if(f!==D.last){D.last=f;D.fr.push(f);if(conn&&conn.open&&!bot)D.fr1.push(JSON.stringify(dhFrame(1)))}
- if(St.win!=null){D.done=1;dhSave({t:D.t,w:(St.dv||St.win===0)?1:0,mode:D.bot&&BOTSEL?'Bot':'Online',fr:D.fr});
+ if(St.win!=null){D.done=1;tel(D.bot?'game_end_bot':'game_end_online');dhSave({t:D.t,w:(St.dv||St.win===0)?1:0,mode:D.bot&&BOTSEL?'Bot':'Online',fr:D.fr});
   if(conn&&conn.open&&!bot){const a=D.fr1;for(let k=0;k<a.length;k+=15)try{conn.send({rfs:a.slice(k,k+15),fin:k+15>=a.length?1:0})}catch(e){}}}}
 let DG=[];
 function dhGot(d){DG=DG.concat(d.rfs||[]);if(d.fin&&DG.length){let w=0;try{w=JSON.parse(DG[DG.length-1]).win?1:0}catch(e){}dhSave({t:Date.now(),w,mode:'Online',fr:DG});DG=[]}}
