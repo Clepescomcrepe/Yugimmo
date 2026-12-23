@@ -869,10 +869,18 @@ window.accGet=function(){try{return JSON.parse(localStorage.ycgAcc||'{}')}catch(
 window.accSave=function(a){try{localStorage.ycgAcc=JSON.stringify(a)}catch(e){}};
 window.accApply=function(){
  var a=accGet();
- try{if(typeof FIELDM!=='undefined'&&FIELDM>0&&!(a.own&&a.own['mat-'+['','ruinas','vulcao','gelo'][FIELDM]])){FIELDM=0;localStorage.ycgField=0}}catch(e){}s=ACC.find(function(x){return x.id===a.sleeve});
- var el=document.getElementById('accStyle');
- if(!el){el=document.createElement('style');el.id='accStyle';document.head.appendChild(el)}
- el.textContent=s?('body .bk,body .mc.bk,body .oh:not(.fu){background:'+s.css+'!important;border:2px solid #ffd35c!important;box-shadow:0 0 10px #ffd35c88,0 3px 6px #000b!important}'):'';
+ try{if(typeof FIELDM!=='undefined'&&FIELDM>0&&!(a.own&&a.own['mat-'+['','ruinas','vulcao','gelo'][FIELDM]])){FIELDM=0;localStorage.ycgField=0}}catch(e){}
+ var mine=ACC.find(function(x){return x.id===a.sleeve});
+ var oppId=null;
+ try{var op=(typeof host!=='undefined'&&host)?(typeof OPP!=='undefined'?OPP:null):(typeof V!=='undefined'&&V&&V.pf);if(op)oppId=op.slv}catch(e){}
+ var opp=ACC.find(function(x){return x.id===oppId});
+ var stage=document.getElementById('stage'),mid=stage?stage.getBoundingClientRect().top+stage.getBoundingClientRect().height/2:0;
+ document.querySelectorAll('.bk,.oh:not(.fu)').forEach(function(el){
+  var isOpp=el.classList.contains('oh')||!!el.closest('.epile')||(mid&&el.getBoundingClientRect().top<mid-40&&!el.closest('.pile'));
+  var s=isOpp?opp:mine;
+  if(s){el.style.setProperty('background',s.css,'important');el.style.setProperty('border','2px solid #ffd35c','important')}
+  else{el.style.removeProperty('background');el.style.removeProperty('border')}
+ });
 };
 window.ljAccHTML=function(){
  var a=accGet(),sel=ui.lja||0,W0=Math.max(0,Math.min(sel-4,ACC.length-8));
@@ -905,7 +913,7 @@ window.ljAccNav=function(b){
  accSave(a);accApply();
 };
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',accApply);else accApply();
-setInterval(accApply,2000);
+setInterval(accApply,700);
 </script>
 </head><body><div id="wrap"><div id="stage"><div id="gl"></div><div id="cu"></div><div id="fxl"></div><b id="snd">🔊</b></div></div>
 <b id="fsb" title="Tela cheia">⛶</b><div id="pad"><div id="dp"><b data-b="U">▲</b><b data-b="L">◀</b><b data-b="R">▶</b><b data-b="D">▼</b></div><div id="ab"><b data-b="B">B</b><b data-b="A">A</b></div><div id="st"><b data-b="S">START</b></div></div>
@@ -1507,7 +1515,7 @@ const botNivel=r=>r<800?{velho:1,erro:.35}:r<1200?{velho:1,erro:.1}:r<1600?{t:35
 const oppRt=()=>{if(bot)return botRt||1200;const p=host?OPP:V&&V.pf,n=p&&+p.rt;return n>=100&&n<=4000?Math.round(n):1200};const recWin=(w,op)=>{if(window.TUTON)return;const a=REC.rt,e=1/(1+Math.pow(10,((op||1200)-a)/400));REC.rt=Math.max(100,a+Math.round((REC.n<30?40:20)*((w?1:0)-e)));REC.n++;REC.pk=Math.max(REC.pk,REC.rt);if(w){REC.w++;REC.s++}else{REC.l++;REC.s=0}const d=REC.rt-a;ui.rd='Rating '+a+' → '+REC.rt+' ('+(d<0?'':'+')+d+') · oponente '+(op||1200);try{localStorage.ycgRec=JSON.stringify(REC)}catch(e){}try{mhAdd(w,op,a,REC.rt);rkSync()}catch(e){}};
 let NICK=(()=>{try{return String(localStorage.ycgNick||'').slice(0,12)}catch(e){return''}})();const NCH=' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_';const nkEsc=x=>String(x).replace(/[&<>"]/g,'');
 const RK=[['Bronze',0,'#cd7f32'],['Prata',1300,'#c8d0d8'],['Ouro',1450,'#ffd23a'],['Diamante',1600,'#6fe3ff'],['Mestre',2500,'#ff6ae6']];
-const rkOf=w=>{let r=0;RK.forEach((x,i)=>{if(w>=x[1])r=i});return r},myProf=()=>({r:rkOf(REC.rt),rt:REC.rt,s:REC.s,n:NICK,lv:PG.lv(),tt:PG.title(),id:FR.pid,w:REC.w,l:REC.l,pk:REC.pk,av:pfMine('ycgPfAv',0),bn:pfMine('ycgPfBn',1)}),
+const rkOf=w=>{let r=0;RK.forEach((x,i)=>{if(w>=x[1])r=i});return r},myProf=()=>({r:rkOf(REC.rt),rt:REC.rt,s:REC.s,n:NICK,lv:PG.lv(),tt:PG.title(),id:FR.pid,w:REC.w,l:REC.l,pk:REC.pk,av:pfMine('ycgPfAv',0),bn:pfMine('ycgPfBn',1),slv:(window.accGet?accGet().sleeve:null)}),
 rkTag=r=>`<span style="color:${RK[r][2]};font-weight:bold">${RK[r][0]}</span>`,
 profLine=p=>p&&RK[p.r]?(p.n?'<b>'+nkEsc(String(p.n).slice(0,12))+'</b> · ':'')+rkTag(p.r)+((p.rt|0)>0?' '+(p.rt|0):'')+(p.lv>0?' · Nv '+(p.lv|0):'')+(p.tt?' · «'+nkEsc(String(p.tt).slice(0,24))+'»':'')+(p.s>=3?' · sequência invicta de '+p.s:''):'';
 const xsA=(p,k)=>{(p.xs||(p.xs={sm:0,mg:0,tr:0,tn:0}))[k]++};
