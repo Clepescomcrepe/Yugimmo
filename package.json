@@ -3,5 +3,13 @@
   "private": true,
   "dependencies": {
     "@netlify/blobs": "^8.1.0"
+  },
+  "description": "Yugimmo - jogo de cartas de duelo no navegador",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "check": "node --check netlify/functions/ranking.mjs && node --check sw.js",
+    "build": "node scripts/build.mjs"
   }
 }
