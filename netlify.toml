@@ -1,4 +1,38 @@
+# Yugimmo no Netlify: jogo estatico (index.html + assets/) + ranking (Functions + Blobs)
+
+[build]
+  command = "node scripts/build.mjs"
+  publish = "dist"
+  functions = "netlify/functions"
+
+# URL antiga continua funcionando
 [[redirects]]
-  from = "/"
-  to = "/yugi635.html"
-  status = 200
+  from = "/yugi635.html"
+  to = "/"
+  status = 301
+
+# Assets tem hash de conteudo no nome: cache de 1 ano, imutavel
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# HTML sempre fresco (e ele que aponta pros assets novos)
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# Seguranca (CSP compativel com scripts/estilos inline, PeerJS/WebRTC e canvas)
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https: wss:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'"
