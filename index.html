@@ -798,6 +798,39 @@ body::before{content:'';position:fixed;inset:-40px;background:url(assets/4a51ce0
 #pad b[data-b=S]{background:#0b1226a6;letter-spacing:2px;border-radius:999px}
 #fsb{width:36px;height:36px;font-size:19px;background:#0b1226a6;border:1px solid #ffffff40;border-radius:11px;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);box-shadow:0 6px 18px #0009}
 </style>
+<style>/* ===== DUELO FODÁSTICO (estilo Master Duel) ===== */
+body.duel #stage::before{content:'';position:absolute;inset:0;z-index:38;pointer-events:none;
+ background:
+  radial-gradient(90% 55% at 50% -10%,#7ab8ff33,transparent 60%),
+  radial-gradient(70% 45% at 50% 112%,#ff9a3c26,transparent 60%),
+  radial-gradient(120% 100% at 50% 50%,transparent 55%,#00000088 100%)}
+body.duel #stage::after{content:'';position:absolute;inset:-60px;z-index:39;pointer-events:none;opacity:.5;
+ background-image:radial-gradient(2px 2px at 20px 30px,#ffe9a8cc,transparent),radial-gradient(1.6px 1.6px at 130px 90px,#9fd8ffbb,transparent),radial-gradient(2.4px 2.4px at 240px 40px,#fff8,transparent),radial-gradient(1.4px 1.4px at 330px 120px,#ffd35caa,transparent),radial-gradient(2px 2px at 430px 60px,#9fd8ff99,transparent),radial-gradient(1.6px 1.6px at 540px 100px,#ffe9a8aa,transparent);
+ background-size:600px 180px;animation:duelDust 14s linear infinite}
+@keyframes duelDust{from{transform:translateY(30px)}to{transform:translateY(-150px)}}
+.bn{top:132px!important;font-size:40px!important;font-style:italic;letter-spacing:5px;color:#fff!important;
+ background:linear-gradient(90deg,transparent,#0a1a4acc 18%,#2749b8e6 50%,#0a1a4acc 82%,transparent)!important;
+ border-top:2px solid #ffd35c;border-bottom:2px solid #ffd35c;padding:10px 6px!important;
+ text-shadow:0 0 18px #6ab8ff,0 3px 0 #000!important}
+.fcw::before{content:'';position:absolute;left:50%;top:50%;width:340px;height:340px;margin:-170px;border-radius:50%;
+ background:conic-gradient(from 0deg,transparent 0 40deg,#ffd35c55 55deg,transparent 80deg,transparent 160deg,#6ab8ff55 185deg,transparent 220deg,transparent 300deg,#ffd35c44 325deg,transparent 350deg);
+ -webkit-mask:radial-gradient(circle,transparent 58%,#000 60%,#000 72%,transparent 74%);mask:radial-gradient(circle,transparent 58%,#000 60%,#000 72%,transparent 74%);
+ animation:duelRing 2.4s linear infinite;pointer-events:none}
+@keyframes duelRing{to{transform:rotate(360deg)}}
+.fcw .pkw{filter:drop-shadow(0 0 26px #ffd35caa) drop-shadow(0 18px 30px #000)}
+#lpp{filter:drop-shadow(0 6px 16px #000a)}
+#lp1,#lp4{text-shadow:0 0 14px #ffffff88,0 2px 0 #000}
+#cu{border:2px solid #ffd35c!important;border-radius:8px;box-shadow:0 0 18px #ffd35c99,inset 0 0 18px #ffd35c44;animation:cuPulse .9s ease-in-out infinite alternate}
+@keyframes cuPulse{from{filter:brightness(1)}to{filter:brightness(1.7)}}
+.duelShake{animation:duelShake .45s ease-in-out}
+@keyframes duelShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-5px,-2px)}80%{transform:translate(4px,2px)}}
+.dmgNum{position:absolute;left:0;right:0;top:118px;z-index:70;text-align:center;font-size:54px;font-style:italic;font-weight:bold;color:#ff4747;text-shadow:0 0 22px #ff0000aa,0 4px 0 #000;pointer-events:none}
+.dmgNum.heal{color:#52ff8a;text-shadow:0 0 22px #00ff66aa,0 4px 0 #000}
+.sumRing{position:absolute;left:50%;top:56%;width:60px;height:24px;margin:-12px -30px;z-index:65;border:3px solid #ffd35c;border-radius:50%;box-shadow:0 0 26px #ffd35c,inset 0 0 26px #ffd35c88;pointer-events:none}
+.sumBeam{position:absolute;left:50%;top:6%;width:90px;height:52%;margin-left:-45px;z-index:64;pointer-events:none;
+ background:linear-gradient(180deg,transparent,#ffe9a866 55%,#ffd35ccc);filter:blur(3px);
+ -webkit-mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}
+</style>
 </head><body><div id="wrap"><div id="stage"><div id="gl"></div><div id="cu"></div><div id="fxl"></div><b id="snd">🔊</b></div></div>
 <b id="fsb" title="Tela cheia">⛶</b><div id="pad"><div id="dp"><b data-b="U">▲</b><b data-b="L">◀</b><b data-b="R">▶</b><b data-b="D">▼</b></div><div id="ab"><b data-b="B">B</b><b data-b="A">A</b></div><div id="st"><b data-b="S">START</b></div></div>
 <script>
@@ -6614,6 +6647,42 @@ if(navigator.share)navigator.share({title:'Duelo',url}).catch(()=>{});else navig
  }catch(e){}
  try{const fix=()=>document.querySelectorAll('img:not([alt])').forEach(i=>i.alt='');
   new MutationObserver(()=>{clearTimeout(fix._t);fix._t=setTimeout(fix,800)}).observe(document.body,{childList:true,subtree:true});fix()}catch(e){}
+})();
+</script>
+
+<script>/* impacto do duelo: tremida, número de dano e pilar de invocação */
+(function(){
+ let prev=null;
+ const fx=()=>document.getElementById('fxl');
+ function dmgNum(txt,heal){const f=fx();if(!f)return;const d=document.createElement('div');
+  d.className='dmgNum'+(heal?' heal':'');d.textContent=txt;f.appendChild(d);
+  d.animate([{transform:'scale(.4) translateY(16px)',opacity:0},{transform:'scale(1.25)',opacity:1,offset:.25},{transform:'scale(1) translateY(-26px)',opacity:1,offset:.7},{transform:'scale(1) translateY(-44px)',opacity:0}],{duration:1150,easing:'ease-out'}).onfinish=()=>d.remove()}
+ function shake(){const s=document.getElementById('stage');if(!s)return;
+  s.classList.remove('duelShake');void s.offsetWidth;s.classList.add('duelShake');
+  setTimeout(()=>s.classList.remove('duelShake'),500)}
+ function summonFx(){const f=fx();if(!f)return;
+  const beam=document.createElement('div');beam.className='sumBeam';f.appendChild(beam);
+  beam.animate([{opacity:0},{opacity:1,offset:.25},{opacity:0}],{duration:900}).onfinish=()=>beam.remove();
+  const ring=document.createElement('div');ring.className='sumRing';f.appendChild(ring);
+  ring.animate([{transform:'scale(.4)',opacity:1},{transform:'scale(4.6,3.2)',opacity:0}],{duration:850,easing:'ease-out'}).onfinish=()=>ring.remove();
+  for(let i=0;i<16;i++){const p=document.createElement('div');
+   p.style.cssText='position:absolute;left:50%;top:56%;width:5px;height:5px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 10px #ffd35c;z-index:66;pointer-events:none';
+   f.appendChild(p);const a=Math.random()*6.28,dist=70+Math.random()*130;
+   p.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*dist}px,${Math.sin(a)*dist*.45-30}px) scale(.2)`,opacity:0}],{duration:750+Math.random()*350,easing:'ease-out'}).onfinish=()=>p.remove()}}
+ setInterval(()=>{try{
+  const inDuel=typeof ui!=='undefined'&&ui.scr=='game'&&typeof V!=='undefined'&&V;
+  document.body.classList.toggle('duel',!!inDuel);
+  if(!inDuel){prev=null;return}
+  const cur={lp:V.lp,olp:V.olp,mon:(V.mon||[]).filter(Boolean).length,omon:(V.om||[]).filter(Boolean).length};
+  if(prev){
+   if(cur.lp<prev.lp){dmgNum('-'+(prev.lp-cur.lp));shake()}
+   else if(cur.lp>prev.lp)dmgNum('+'+(cur.lp-prev.lp),1);
+   if(cur.olp<prev.olp)dmgNum('-'+(prev.olp-cur.olp));
+   else if(cur.olp>prev.olp)dmgNum('+'+(cur.olp-prev.olp),1);
+   if(cur.mon>prev.mon||cur.omon>prev.omon)summonFx();
+  }
+  prev=cur;
+ }catch(e){}},220);
 })();
 </script>
 </body></html>
