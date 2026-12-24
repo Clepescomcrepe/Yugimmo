@@ -884,10 +884,10 @@ window.accApply=function(){
   +rule('body .epile .bk,body .oh:not(.fu),body .rw:nth-child(1) .bk,body .rw:nth-child(2) .bk',opp);
 };
 window.ljAccHTML=function(){
- var a=accGet(),sel=ui.lja||0,W0=Math.max(0,Math.min(sel-4,ACC.length-8));
+ var a=accGet(),sel=ui.lja||0,W0=Math.max(0,Math.min(sel-3,ACC.length-6));
  return '<div class="subp" style="top:52px"><div class="subh"><span class="subbk">‹</span>ACESSÓRIOS</div><div class="subl">'
  +ACC.map(function(x,i){
-  if(i<W0||i>=W0+8)return '';
+  if(i<W0||i>=W0+6)return '';
   var own=x.pr===0||(a.own&&a.own[x.id]);
   var eq=((x.flt||x.img)&&a.sleeve===x.id)||(x.field!=null&&a.mat===x.id);
   var prev=x.img?('background:url('+x.img+') center/cover no-repeat'):x.flt?('background:url(assets/839518369086c44e.png) center/100% 100% no-repeat;filter:'+x.flt):'background:linear-gradient(160deg,#2a3a6a,#0a0f22)';
