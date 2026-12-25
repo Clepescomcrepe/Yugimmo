@@ -6739,4 +6739,33 @@ if(navigator.share)navigator.share({title:'Duelo',url}).catch(()=>{});else navig
 
 
 
+<script>/* ===== TELA DE CARREGAMENTO ===== */
+window.addEventListener('load',function(){
+ setTimeout(function(){
+  try{
+   if(!window.DB)return;
+   var urls=[...new Set(Object.values(DB).map(function(d){return d&&d.img}).filter(Boolean))];
+   if(localStorage.ycgLoaded===String(urls.length))return;
+   var ov=document.createElement('div');
+   ov.style.cssText='position:fixed;inset:0;z-index:9999;background:#050514;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Courier New,monospace;text-align:center;padding:20px';
+   ov.innerHTML='<img src="assets/4a51ce07968f612e.webp" style="width:min(320px,80vw)"><div style="font-size:18px;font-weight:bold">Baixando as cartas...</div><div style="width:min(420px,85vw);height:16px;border:2px solid #ffd35c;border-radius:8px;overflow:hidden;background:#111"><div id="ldBar" style="height:100%;width:0;background:linear-gradient(90deg,#2a5aff,#ffd35c)"></div></div><div id="ldTxt" style="opacity:.85">0 / '+urls.length+'</div><button id="ldSkip" style="padding:8px 22px;background:#222;color:#fff;border:1px solid #ffd35c;border-radius:6px;font-family:inherit">Pular</button><small style="opacity:.6">Depois disso o jogo abre offline com as artes</small>';
+   document.body.appendChild(ov);
+   var done=0,i=0,stop=false;
+   ov.querySelector('#ldSkip').onclick=function(){stop=true;ov.remove()};
+   function next(){
+    if(stop)return;
+    if(i>=urls.length){try{localStorage.ycgLoaded=String(urls.length)}catch(e){}ov.remove();return}
+    var u=urls[i++];
+    fetch(u).then(function(r){return r.blob()}).catch(function(){}).then(function(){
+     done++;var bar=ov.querySelector('#ldBar'),tx=ov.querySelector('#ldTxt');
+     if(bar)bar.style.width=(done/urls.length*100)+'%';
+     if(tx)tx.textContent=done+' / '+urls.length+' cartas';
+     next();
+    });
+   }
+   for(var k=0;k<8;k++)next();
+  }catch(e){}
+ },600);
+});
+</script>
 </body></html>
