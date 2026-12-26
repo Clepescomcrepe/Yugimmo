@@ -809,8 +809,10 @@ body::before{content:'';position:fixed;inset:0;background:var(--bgblur,none) cen
 .subi{padding:2px 10px;font-size:13px;color:#e8ecf8;background:linear-gradient(90deg,#ffffff14,#ffffff05);border:1px solid #ffffff1f;clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%)}
 .subi.sel{color:#ffd35c;background:linear-gradient(90deg,#2749b8cc,#0a1a4a66);border-color:#ffd35c88;box-shadow:inset 3px 0 0 #ffd35c}
 </style>
-<style>/* pad menor fora do duelo (listas/menus): no celular o pad grande cobria o comeco das linhas das listas; no duelo nada muda */
+<style>/* pad menor só nas listas em paisagem: o pad grande cobria o comeco das linhas; titulo/menu e retrato ficam confortaveis */
 body.t.lst #pad{--s:min(40px,10.5vh)!important}
+body.t.bigpad #pad{--s:min(55px,15vh)}
+@media (orientation:portrait){body.t #pad,body.t.lst #pad{--s:min(15vw,64px)!important}}
 body.t .subp{left:26px;right:26px}
 body.t .dl{left:26px}
 body.t #hlp{left:28px!important;right:28px!important}
@@ -3343,7 +3345,7 @@ function usePop(){try{if(!USE_POP)return;const v=V;if(!v||ui.scr!='game'||ui.rpl
  if(_useP&&_useP.g===v.g0){sig.forEach((a,s)=>a.forEach((id,k)=>{if(id&&id!==(_useP.s[s][k]||0)&&DB[id]&&DB[id].t=='m')_useQ.push(id)}));{const fx=v.fx&&v.fx.id!=null?v.fx.id+':'+v.fx.n:'',fc=v.fx&&DB[v.fx.id];if(fx&&fx!==_useP.fx&&fc&&'stf'.includes(fc.t))_useQ.push(v.fx.id)}if(_useQ.length>3)_useQ=_useQ.slice(-3)}
  else{_useQ=[];if(_useE){_useE.remove();_useE=null}_useT=0}
  _useP={g:v.g0,s:sig,fx:v.fx?v.fx.id+':'+v.fx.n:''};if(_useQ.length&&!_useT)useShow()}catch(e){_useP=null}}
-function draw(){const u=ui;let h;try{document.body.classList.toggle('lst',u.scr!='game')}catch(e){}lpPop();usePop();try{lanCheck()}catch(e){}try{msgCheck()}catch(e){console.error('msg',e)}if(V&&V.exo&&ui.exoK!==V.exo.k){ui.exoK=V.exo.k;playExo(V.exo.w)}if(V&&V.win==null)ui.dthK=0;else if(V){if(ui.rpl||V.exo)ui.dthK=1;else if(!ui.dthK&&(V.lp<=0||V.olp<=0)){ui.dthK=1;playDeath(V.lp<=0,V.spec)}}bgTick(u);ttWrap(u.scr=='title');if(u.scr!='title'&&TTIQ)TTIQ();if(u.scr!='pack'&&PK.on())PK.hide();
+function draw(){const u=ui;let h;try{document.body.classList.toggle('lst',!['game','title','menu'].includes(u.scr));document.body.classList.toggle('bigpad',['title','menu'].includes(u.scr))}catch(e){}lpPop();usePop();try{lanCheck()}catch(e){}try{msgCheck()}catch(e){console.error('msg',e)}if(V&&V.exo&&ui.exoK!==V.exo.k){ui.exoK=V.exo.k;playExo(V.exo.w)}if(V&&V.win==null)ui.dthK=0;else if(V){if(ui.rpl||V.exo)ui.dthK=1;else if(!ui.dthK&&(V.lp<=0||V.olp<=0)){ui.dthK=1;playDeath(V.lp<=0,V.spec)}}bgTick(u);ttWrap(u.scr=='title');if(u.scr!='title'&&TTIQ)TTIQ();if(u.scr!='pack'&&PK.on())PK.hide();
 if(u.scr=='game'&&V)h=drawGame();
 else if(u.scr=='title'){h=titleHTML();ttIntro()}
 
