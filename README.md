@@ -15,6 +15,8 @@ pacotes, ranking online e multiplayer P2P (PeerJS/WebRTC), com modo local para
 - `assets/peerjs-1.5.4.min.js` — PeerJS 1.5.4 servido do próprio site
 - `netlify/functions/ranking.mjs` — tabela de classificação
   (Netlify Functions + Netlify Blobs)
+- `netlify/functions/save.mjs` — progresso na nuvem atrelado ao ID
+- `netlify/functions/relay.mjs` — relay do multiplayer quando o P2P falha
 - `sw.js` — service worker: depois da primeira visita, o jogo abre offline
   (multiplayer e ranking continuam precisando de rede)
 - `netlify.toml` — redirects, cache e headers de segurança
@@ -41,26 +43,28 @@ ritmo de quem joga de verdade.
 
 ## Progresso do jogador
 
-Salvo no `localStorage` do navegador (deck, coleção, rating, amigos).
-Limpar os dados do site apaga o progresso.
+Salvo no `localStorage` do navegador (deck, coleção, rating, amigos) e
+sincronizado na nuvem (`save.mjs`): decks, progresso, gemas e missões sobem
+atrelados ao ID, autenticados pela mesma chave do ranking (guardada no
+servidor só como hash, no registro do ranking). Ao abrir em outro aparelho
+com o mesmo ID/chave (via exportar/importar save), o progresso mais recente
+é baixado; offline, o local manda e sobe quando a rede voltar. Exportar/
+importar código continua funcionando e vence a nuvem.
 
-## Relay e presença (autenticação compatível)
+## Relay e presença (autenticação fechada)
 
 Quando o WebRTC não conecta, o duelo passa pelo relay
-(`netlify/functions/relay.mjs`). Clientes novos geram um token de sessão que
-nunca sai do aparelho: mandam só o SHA-256 dele no handshake e provam a posse
-com HMAC em cada mensagem; depois de vinculado, ninguém injeta mensagem
-fingindo ser aquele jogador. O anfitrião gera também um token de sala,
-entregue no link de convite, no convite de amigo e no farol da partida
-rápida; o convidado prova a posse com HMAC e prova errada é recusada.
-Cliente antigo sem token continua aceito (legado).
+(`netlify/functions/relay.mjs`). Toda mensagem e toda leitura da caixa
+postal exigem prova: token de sessão que nunca sai do aparelho (só o
+SHA-256 no handshake, HMAC em cada POST e leitura) e prova da sala. O token
+de sala é derivado do código da sala, então código digitado na mão funciona
+entre clientes novos; link/convite/farol podem carregar token próprio.
+Sem prova válida = 401, postando ou lendo. Cliente antigo sem token não
+conecta mais pelo relay (o P2P dele continua).
 
-Limite honesto: enquanto o legado for aceito, o código da sala (5 caracteres)
-continua sendo o segredo compartilhado de verdade — quem tem o código entra
-como convidado novo e lê a caixa postal da sala. O token fecha a injeção no
-meio da partida e o convite adulterado; não transforma a sala em área
-restrita. Fechar de vez exigiria recusar convidado sem token, quebrando o
-código digitado na mão e os clientes antigos.
+Limite honesto: quem conhece o código da sala deriva o token e entra como
+convidado — o código continua sendo o segredo compartilhado. Na partida
+rápida o slot é previsível; o anfitrião trava no primeiro convidado com deck.
 
 A presença de amigos (PeerJS) é assinada com ECDSA P-256: a chave privada
 fica no aparelho (fora do export de save) e a pública do amigo é fixada no

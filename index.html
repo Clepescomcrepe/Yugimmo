@@ -827,6 +827,7 @@ window.cfgApply=function(){
  document.body.style.background=(THEMES[C.theme||0]||THEMES[0])[1];
  document.body.classList.toggle('cfgNoHint',!!C.noHint);
  document.body.classList.toggle('cfgCalm',!!C.calm);
+ document.body.classList.toggle('duelLeve',!!C.duelQ);window._duelLeve=!!C.duelQ;
  document.body.classList.toggle('cfgContrast',!!C.contrast);
  var pad=document.getElementById('pad');
  if(pad){pad.style.transform='scale('+(C.padSize||1)+')';pad.style.opacity=(C.padOp==null?1:C.padOp)}
@@ -844,11 +845,12 @@ window.cfgExtra=function(){
   tg('Vibrar ao confirmar','vibrate'),
   tg('Ocultar dicas de controle','noHint'),
   tg('Reduzir animações','calm'),
+  [function(){return 'Qualidade do duelo: '+(C.duelQ?'Leve':'Alta')},function(){C.duelQ=C.duelQ?0:1;save();cfgApply()}],
   tg('Alto contraste','contrast'),
   tg('Fonte maior','fontBig'),
   ['Limpar cache do jogo',async function(){window._cfgGuard=Date.now()+1000;try{localStorage.removeItem('ycgLoaded')}catch(e){}try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){var rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(function(r){return r.unregister()}))}if(window.caches){var ks=await caches.keys();await Promise.all(ks.map(function(k){return caches.delete(k)}))}alert('Cache limpo! Feche e abra o jogo para baixar tudo de novo.')}catch(e){alert('Não consegui limpar todo o cache. Feche e abra o jogo e tente de novo.')}back()}],
   ['Exportar meu save (código)',function(){window._cfgGuard=Date.now()+1000;var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k!=='ycgLoaded'&&(k.indexOf('ycg')===0||PREFS.indexOf(k)>=0))d[k]=localStorage.getItem(k)}var code=btoa(unescape(encodeURIComponent(JSON.stringify(d))));try{if(navigator.clipboard&&navigator.clipboard.writeText){var pr=navigator.clipboard.writeText(code);if(pr&&pr.catch)pr.catch(function(){})}}catch(e){}prompt('Seu código de save (copie e guarde):',code);back()}],
-  ['Importar save (código)',function(){window._cfgGuard=Date.now()+1000;if(!confirm('Importar um save substitui decks e progresso atuais. Continuar?')){back();return}var code=prompt('Cole seu código de save (cancelar para voltar):');if(!code){back();return}try{var d=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));if(!d||typeof d!=='object'||Array.isArray(d))throw 0;var ks=Object.keys(d);if(!ks.length||ks.length>200)throw 0;for(var j=0;j<ks.length;j++){var k=ks[j];if(k==='ycgLoaded')continue;if(!(k.indexOf('ycg')===0||PREFS.indexOf(k)>=0)||typeof d[k]!=='string'||d[k].length>2000000)throw 0}var old={};for(var i=0;i<localStorage.length;i++){var ok=localStorage.key(i);if(ok&&(ok.indexOf('ycg')===0||PREFS.indexOf(ok)>=0))old[ok]=localStorage.getItem(ok)}try{Object.keys(old).forEach(function(k){if(!(k in d)||k==='ycgLoaded')localStorage.removeItem(k)});ks.forEach(function(k){if(k!=='ycgLoaded')localStorage.setItem(k,d[k])});localStorage.removeItem('ycgLoaded')}catch(e2){try{Object.keys(old).forEach(function(k){localStorage.setItem(k,old[k])})}catch(_){}throw e2}alert('Save importado! O jogo vai recarregar.');location.reload()}catch(e){alert('Código inválido. Nada foi alterado.');back()}}]
+  ['Importar save (código)',function(){window._cfgGuard=Date.now()+1000;if(!confirm('Importar um save substitui decks e progresso atuais. Continuar?')){back();return}var code=prompt('Cole seu código de save (cancelar para voltar):');if(!code){back();return}try{var d=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));if(!d||typeof d!=='object'||Array.isArray(d))throw 0;var ks=Object.keys(d);if(!ks.length||ks.length>200)throw 0;for(var j=0;j<ks.length;j++){var k=ks[j];if(k==='ycgLoaded')continue;if(!(k.indexOf('ycg')===0||PREFS.indexOf(k)>=0)||typeof d[k]!=='string'||d[k].length>2000000)throw 0}var old={};for(var i=0;i<localStorage.length;i++){var ok=localStorage.key(i);if(ok&&(ok.indexOf('ycg')===0||PREFS.indexOf(ok)>=0))old[ok]=localStorage.getItem(ok)}try{Object.keys(old).forEach(function(k){if(!(k in d)||k==='ycgLoaded')localStorage.removeItem(k)});ks.forEach(function(k){if(k!=='ycgLoaded')localStorage.setItem(k,d[k])});localStorage.removeItem('ycgLoaded')}catch(e2){try{Object.keys(old).forEach(function(k){localStorage.setItem(k,old[k])})}catch(_){}throw e2}try{localStorage.ycgCloudLocalT=String(Date.now());localStorage.removeItem('ycgCloudHash');localStorage.removeItem('ycgCloudT')}catch(_){}alert('Save importado! O jogo vai recarregar.');location.reload()}catch(e){alert('Código inválido. Nada foi alterado.');back()}}]
  ];
 };
 document.addEventListener('pointerdown',function(e){
@@ -862,6 +864,13 @@ setTimeout(cfgApply,800);
 body.cfgNoHint .hint{display:none!important}
 body.cfgCalm *,body.cfgCalm *::before,body.cfgCalm *::after{animation:none!important;transition:none!important}
 body.cfgContrast #stage{filter:contrast(1.18) saturate(1.15)}
+/* qualidade Leve do duelo: sem sombra/blur/filtro caros, sem canvas de particulas das magias */
+body.duelLeve #stage *:not(.bk){box-shadow:none!important;text-shadow:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.duelLeve #pfx{display:none!important}
+body.duelLeve #stage .mc,body.duelLeve #stage .oh{transition:none!important}
+body.duelLeve #fxl svg{display:none!important}
+body.duelLeve #fxl canvas{display:none!important}
+body.duelLeve #fxl *{mix-blend-mode:normal!important;will-change:auto!important}
 </style>
 <script>/* ===== ACESSÓRIOS DA LOJA ===== */
 window.ACC=[
@@ -1858,14 +1867,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)telFlush()}
 // ===== RELAY (plano B): se o WebRTC não conectar (NAT de 4G, Wi-Fi restrito),
 // as mensagens do duelo passam por uma caixa postal no Netlify (polling curto).
 // A interface imita a DataConnection do PeerJS: send/on('data'|'close')/open/close.
-// Autenticacao compativel (cliente antigo sem auth continua aceito no servidor):
-// cada lado gera um token de sessao que nunca sai do aparelho; manda so o
-// SHA-256 dele no handshake (auth.th) e prova a posse em cada POST com
-// HMAC (auth.pr). O anfitriao gera tambem o token de sala (ui.rtok): registra
-// o hash (auth.rv) e o convidado que recebeu o token (link/convite/farol)
-// prova com auth.rpr. Sem token (codigo digitado/cliente antigo) = legado.
-// Limite honesto: o codigo da sala continua sendo o segredo compartilhado;
-// o token impede injetar mensagem fingindo ser o parceiro ja vinculado.
+// Autenticacao FECHADA (sem legado): cada lado gera um token de sessao que
+// nunca sai do aparelho; manda so o SHA-256 dele no handshake (auth.th) e
+// prova a posse em cada POST (auth.pr) e em cada leitura da caixa postal.
+// Token de sala: do link/convite/farol (ui.rtok) ou derivado do codigo da
+// sala, entao codigo digitado na mao funciona entre clientes novos. Cliente
+// antigo sem auth nao conecta mais pelo relay (o P2P dele continua).
 let _rlHost=null;
 const _rlHex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const _rlTok=()=>{try{const a=new Uint8Array(16);crypto.getRandomValues(a);return _rlHex(a)}catch(e){return Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)+Date.now().toString(36)}};
@@ -1874,7 +1881,7 @@ const _rlHmac=async(k,d)=>{const key=await crypto.subtle.importKey('raw',new Tex
 function relayConn(room,role,alive,rtok){
  const sid=Math.random().toString(36).slice(2,14),other=role=='h'?'g':'h';
  const thP=(async()=>{try{return await _rlSha(_rlTok())}catch(e){return null}})();
- const rvP=rtok?(async()=>{try{return await _rlSha(rtok)}catch(e){return null}})():Promise.resolve(null);
+ const rvP=(async()=>{try{return await _rlSha(rtok||('ycg-room:'+room))}catch(e){return null}})();
  const c={open:true,_relay:1,peer:room,_h:{},_buf:[],_lock:null,_after:0,_seq:0,_last:Date.now(),_dead:0,_authT:0,
   on(ev,fn){(c._h[ev]=c._h[ev]||[]).push(fn);if(ev=='data'&&c._buf.length){const b=c._buf;c._buf=[];b.forEach(d=>{try{fn(d)}catch(e){}})}return c},
   _emit(ev,d){(c._h[ev]||[]).slice().forEach(f=>{try{f(d)}catch(e){}})},
@@ -1887,14 +1894,16 @@ function relayConn(room,role,alive,rtok){
      if(role=='g'&&rv)auth.rpr=await _rlHmac(rv,room+'|g|'+sid)}}
    catch(e){auth=null}
    let r=await post(auth);
-   if(r.status==401&&auth)r=await post(null); // prova recusada (ex.: registro velho): tenta legado; sid vinculado segue recusado no servidor
+   if(r.status==401&&auth&&!auth.th){try{const th=await thP,rv=await rvP;auth={...auth,th};if(role=='h'&&rv)auth.rv=rv;r=await post(auth)}catch(e){}} // vinculo vencido: re-handshake no mesmo seq
    if(r.ok&&auth&&auth.th)c._authT=Date.now();
   }).catch(()=>{});if(!(msg&&msg._ping)&&c._kick)c._kick()},
   close(){if(c._dead)return;c._dead=1;c.open=false;clearTimeout(c._pi);clearInterval(c._hi);c._emit('close')}};
  const deliver=m=>{c._last=Date.now();if(m.msg&&m.msg._ping)return;
   if(c._h.data&&c._h.data.length)c._emit('data',m.msg);else c._buf.push(m.msg)};
  const poll=async()=>{if(c._dead||c._polling)return;if(alive&&!alive()){c.close();return}c._polling=1;
-  try{const u='/.netlify/functions/relay?room='+encodeURIComponent(room)+'&role='+other+(c._lock?'&sid='+c._lock+'&after='+c._after:'');
+  try{const th=await thP,rv=await rvP;if(!th||!rv)throw 0;
+   if(!c._prR){c._prR=await _rlHmac(th,room+'|'+role+'|'+sid+'|read');c._rprR=await _rlHmac(rv,room+'|'+role+'|'+sid+'|read')}
+   const u='/.netlify/functions/relay?room='+encodeURIComponent(room)+'&role='+other+(c._lock?'&sid='+c._lock+'&after='+c._after:'')+'&rsid='+sid+'&rrole='+role+'&pr='+c._prR+'&rpr='+c._rprR;
    const r=await fetch(u);const d=r.ok?await r.json():{msgs:[]};
    for(const m of (d.msgs||[])){
     if(!c._lock){ // descoberta: anfitrião trava no convidado que mandou o deck; convidado, no anfitrião que respondeu
@@ -1911,7 +1920,7 @@ function relayConn(room,role,alive,rtok){
   if(!c._dead)c._pi=setTimeout(poll,c._again?60:(c._lock?220:550));c._again=0};
  c._kick=()=>{if(c._dead)return;if(c._polling){c._again=1;return}clearTimeout(c._pi);c._pi=setTimeout(poll,150)};
  poll();
- if(role=='h')c.send({_ping:1}); // handshake ja: vincula a sessao e registra o token de sala antes do convidado chegar
+ c.send({_ping:1}); // handshake ja dos dois lados: vincula a sessao (leitura autenticada exige) e o anfitriao registra o token de sala
  c._hi=setInterval(()=>{if(!c._dead)c.send({_ping:1})},8000);
  return c}
 function relayHost(room,accept,rtok){
@@ -1921,7 +1930,7 @@ function relayHost(room,accept,rtok){
  c.on('close',()=>{if(_rlHost===c)_rlHost=null});
  return c}
 
-function createRoom(){tel('room_create');host=true;ui.rtok=_rlTok();const code=rc();ui.scr='wait';ui.code='.....';ui.msg='Criando sala...';draw();
+function createRoom(){tel('room_create');host=true;ui.rtok=null;/* token derivado do codigo: convidado digitando o codigo deriva o mesmo */const code=rc();ui.scr='wait';ui.code='.....';ui.msg='Criando sala...';draw();
 let p=null;try{p=mkPeer('ycg-'+code)}catch(e){}peer=p;
 const accept=(c,first)=>{if(conn&&conn.open){addSpec(c);return}tel(c._relay?'room_relay':'room_p2p');
  try{RB.p&&RB.p.destroy()}catch(e){}RB.p=null;RB.on=0;
@@ -4597,7 +4606,7 @@ mv(p,[{...r,t:0},{x:r.x+(col-1)*36+(Math.random()-.5)*14,y:r.y+(row?18:-10)+Math
 const s=document.createElement('div');s.style.cssText=`position:absolute;left:${r.x+r.w/2}px;top:${r.y+r.h/2}px;width:16px;height:28px;border-radius:50%;background:radial-gradient(#fff,#8ef0);filter:blur(1px)`;$('fxl').appendChild(s);
 s.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:.9},{transform:'translate(-50%,-260%) scale(.5)',opacity:0}],{duration:900,easing:'ease-out'}).onfinish=()=>s.remove()}
 function sparks(r,c){const F=$('fxl'),cx=r.x+r.w/2,cy=r.y+r.h/2;for(let i=0;i<22;i++){const d=document.createElement('div'),a=Math.PI*2*i/22+Math.random()*.4,k=30+Math.random()*58,s=i%3?3+Math.random()*3:2,st=i%4==0,col=i%5==0?'#fff':c;d.style.cssText=`position:absolute;left:${cx}px;top:${cy}px;width:${st?s*4:s}px;height:${s}px;border-radius:${st?2:50}%;background:${col};box-shadow:0 0 8px ${col};pointer-events:none`;F.appendChild(d);const dx=Math.cos(a)*k,dy=Math.sin(a)*k+14;d.animate([{transform:`translate(-50%,-50%) rotate(${a}rad) scale(1)`,opacity:1},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) rotate(${a}rad) scale(.1)`,opacity:0}],{duration:450+Math.random()*350,easing:'cubic-bezier(.1,.7,.3,1)'}).onfinish=()=>d.remove()}}
-function shake(p){p=p||4;const g=$('gl'),a=[];for(let i=0;i<8;i++){const k=1-i/8;a.push({transform:`translate(${(i%2?-1:1)*p*k}px,${(i%3?1:-1)*p*k/2}px) rotate(${(i%2?-1:1)*p*k*.04}deg)`})}a.push({transform:'translate(0,0)'});g.animate(a,{duration:380})}
+function shake(p){p=(p||4)*(window._duelLeve?.35:1);const g=$('gl'),a=[];for(let i=0;i<8;i++){const k=1-i/8;a.push({transform:`translate(${(i%2?-1:1)*p*k}px,${(i%3?1:-1)*p*k/2}px) rotate(${(i%2?-1:1)*p*k*.04}deg)`})}a.push({transform:'translate(0,0)'});g.animate(a,{duration:380})}
 let prevOh=0;function ohand(n,ids){const fu=ids&&ids.length==n;const nw=n>prevOh?prevOh:n;if(n>prevOh)AU.play('deal');prevOh=n;let h='';for(let i=0;i<n;i++){const o=i-(n-1)/2;h+=`<i class="oh${i>=nw?' nw':''}${fu?' fu':''}" ${fu&&DB[ids[i]]?`title="${DB[ids[i]].n}" `:''}style="left:calc(50% + ${o*(fu?20:16)}px - 19px);${fu&&DB[ids[i]]?art(DB[ids[i]])+';':''}--r:${-o*9}deg;--a:${(-o*o*1.6).toFixed(1)}px;animation-delay:${Math.max(0,i-nw)*90}ms"></i>`}return`<div id="oh">${h}<b>×${n}</b></div>`}
 function burst(r,c){sparks(r,c);const F=$('fxl'),cx=r.x+r.w/2,cy=r.y+r.h/2,f=document.createElement('div');f.style.cssText=`position:absolute;left:${cx}px;top:${cy}px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,#fff,${c} 35%,#0000 70%);pointer-events:none;mix-blend-mode:screen`;F.appendChild(f);f.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:1},{transform:'translate(-50%,-50%) scale(1.8)',opacity:0}],{duration:360,easing:'ease-out'}).onfinish=()=>f.remove();[0,90].forEach(dl=>{const d=document.createElement('div');d.className='rg';d.style.cssText=`left:${cx}px;top:${cy}px;border-color:${c};box-shadow:0 0 14px ${c},inset 0 0 10px ${c}`;F.appendChild(d);d.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:1},{transform:'translate(-50%,-50%) scale(2.8)',opacity:0}],{duration:560,delay:dl,easing:'ease-out',fill:'backwards'}).onfinish=()=>d.remove()})}
 function flt(r,t,c,big){const d=document.createElement('div');d.className='fl';d.textContent=t;d.style.cssText=`left:${r.x+r.w/2}px;top:${r.y+r.h/2}px;color:${c};font-size:${big?22:18}px`;$('fxl').appendChild(d);
@@ -4849,13 +4858,13 @@ fx(850,.9,450,c2);fx(1500,.5,500,c1);fx(DUR,1,700,'#fff');
 later(850,()=>shake(5));later(1550,()=>shake(7));for(let i=0;i<9;i++)later(1000+i*190,()=>shake(2.5));
 later(DUR,()=>{cd.remove();GL.animate([{transform:'translate(0,0) scale(1)'},{transform:'translate(12px,-6px) scale(1.05)',offset:.15},{transform:'translate(-10px,5px) scale(1.03)',offset:.3},{transform:'translate(7px,-3px) scale(1.015)',offset:.5},{transform:'translate(-3px,1px)',offset:.75},{transform:'none'}],{duration:620})});
 /* 8. partículas (canvas) + relâmpagos */
-const cv=document.createElement('canvas');cv.width=960;cv.height=540;cv.style.cssText='position:absolute;left:0;top:0;width:640px;height:360px;z-index:4';R.appendChild(cv);
-const g=cv.getContext('2d'),Ps=[],rn=Math.random,cl=[c1,c2,'#fff'];
-for(let i=0;i<70;i++){const b=300+rn()*2500,L=900+rn()*900,col=cl[i%3];
+const cv=document.createElement('canvas');const _lv=window._duelLeve?0.5:1;cv.width=960*_lv;cv.height=540*_lv;cv.style.cssText='position:absolute;left:0;top:0;width:640px;height:360px;z-index:4';R.appendChild(cv);
+const g=cv.getContext('2d');g.scale(_lv,_lv);const Ps=[],rn=Math.random,cl=[c1,c2,'#fff'];
+for(let i=0;i<(window._duelLeve?18:70);i++){const b=300+rn()*2500,L=900+rn()*900,col=cl[i%3];
 if(fl==1)Ps.push({b,L,p:1,a0:rn()*6.283,r0:330,r1:20+rn()*30,sw:2+rn()*2,w:1+rn()*1.8,col});
 else{const x0=rn()*640;Ps.push(fl==2?{b,L:L*.6,x0,y0:-10,x1:x0-30+rn()*20,y1:370,w:.8+rn(),col,st:1}:{b,L,x0,y0:350,x1:x0+(rn()-.5)*120,y1:-10,w:1+rn()*2.2,col})}}
 sac.forEach(r=>{for(let i=0;i<9;i++)Ps.push({b:i*45,L:650+rn()*250,x0:r.x+r.w/2,y0:r.y+r.h/2,x1:320,y1:165,w:2.2+rn()*1.5,col:c2,o:1})});
-for(let i=0;i<46;i++){const q=rn()*6.283,r=60+rn()*230;Ps.push({b:DUR,L:500+rn()*450,x0:cx,y0:cy,x1:cx+Math.cos(q)*r*1.6,y1:cy+Math.sin(q)*r*.8,w:1+rn()*2.4,col:cl[i%3],o:1})}
+for(let i=0;i<(window._duelLeve?12:46);i++){const q=rn()*6.283,r=60+rn()*230;Ps.push({b:DUR,L:500+rn()*450,x0:cx,y0:cy,x1:cx+Math.cos(q)*r*1.6,y1:cy+Math.sin(q)*r*.8,w:1+rn()*2.4,col:cl[i%3],o:1})}
 const bl=[620,1380,2150,bo?2500:9e9].map(b=>({b,x:200+rn()*240})),t0=performance.now();
 (function f(n){const t=n-t0;if(t>TT||!R.isConnected)return;if(f._l&&n-f._l<30){requestAnimationFrame(f);return}f._l=n;g.clearRect(0,0,960,540);g.globalCompositeOperation='lighter';
 for(const p of Ps){const q=(t-p.b)/p.L;if(q<0||q>1)continue;let x,y;
@@ -4970,10 +4979,10 @@ later(DUR,()=>an(at(cx,cy,6,240,arms(2,c1,2.4),c1),[{transform:'rotate(0) scale(
 later(HIT,()=>shake(10));for(let i=0;i<6;i++)later(500+i*170,()=>shake(1.5+i*.5));
 later(DUR,()=>{cd.remove();GL.animate([{transform:'translate(0,0) scale(1)'},{transform:'translate(12px,-6px) scale(1.05)',offset:.15},{transform:'translate(-10px,5px) scale(1.03)',offset:.3},{transform:'translate(7px,-3px) scale(1.015)',offset:.5},{transform:'translate(-3px,1px)',offset:.75},{transform:'none'}],{duration:620})});
 /* 9. canvas: estrelas, unidades Xyz, raios */
-const cv=document.createElement('canvas');cv.width=960;cv.height=540;cv.style.cssText='position:absolute;left:0;top:0;width:640px;height:360px;z-index:6';R.appendChild(cv);
-const g=cv.getContext('2d'),cl=[c1,c2,c3],Ps=[];
-for(let i=0;i<90;i++)Ps.push({b:rn()*1000,L:400+rn()*550,a0:rn()*6.283,r0:200+rn()*200,w:1+rn()*1.8,col:cl[i%3]});
-for(let i=0;i<50;i++){const x=rn()*640;Ps.push({b:HIT+rn()*1400,L:800+rn()*700,x0:x,y0:340,x1:x+(rn()-.5)*80,y1:40+rn()*120,w:.6+rn()*1.4,col:cl[i%2]})}
+const cv=document.createElement('canvas');const _lv=window._duelLeve?0.5:1;cv.width=960*_lv;cv.height=540*_lv;cv.style.cssText='position:absolute;left:0;top:0;width:640px;height:360px;z-index:6';R.appendChild(cv);
+const g=cv.getContext('2d');g.scale(_lv,_lv);const cl=[c1,c2,c3],Ps=[];
+for(let i=0;i<(window._duelLeve?24:90);i++)Ps.push({b:rn()*1000,L:400+rn()*550,a0:rn()*6.283,r0:200+rn()*200,w:1+rn()*1.8,col:cl[i%3]});
+for(let i=0;i<(window._duelLeve?14:50);i++){const x=rn()*640;Ps.push({b:HIT+rn()*1400,L:800+rn()*700,x0:x,y0:340,x1:x+(rn()-.5)*80,y1:40+rn()*120,w:.6+rn()*1.4,col:cl[i%2]})}
 [[HIT,320,170,70],[DUR,cx,cy,60]].forEach(([b,x,y,n])=>{for(let i=0;i<n;i++){const q=rn()*6.283,r=60+rn()*260;Ps.push({b,L:500+rn()*500,x0:x,y0:y,x1:x+Math.cos(q)*r*1.6,y1:y+Math.sin(q)*r*.8,w:1+rn()*2.4,col:cl[i%3],o:1})}});
 const dot=(x,y,r,col,al)=>{g.globalAlpha=al;g.fillStyle=col;g.beginPath();g.arc(x*1.5,y*1.5,r*1.5,0,6.283);g.fill()},
 bolt=(x0,y0,x1,y1,col)=>{g.beginPath();g.moveTo(x0*1.5,y0*1.5);for(let i=1;i<=10;i++){const q=i/10,j=i<10?34:0;g.lineTo((x0+(x1-x0)*q+(rn()-.5)*j)*1.5,(y0+(y1-y0)*q+(rn()-.5)*j)*1.5)}[[10,.2,col],[4,.6,col],[1.4,1,'#fff']].forEach(([w,al,c])=>{g.lineWidth=w;g.globalAlpha=al;g.strokeStyle=c;g.stroke()})},
@@ -5075,7 +5084,7 @@ return{init,show,hide,press,on:()=>!!el,front,tier}})();
 const PF=(()=>{const cv=document.createElement('canvas');cv.width=960;cv.height=540;cv.id='pfx';cv.style.cssText='position:absolute;left:0;top:0;width:640px;height:360px;z-index:31;pointer-events:none';$('stage').appendChild(cv);
 const g=cv.getContext('2d');let ps=[],nw=[],on=0,tl=0;const sc={};
 const spr=c0=>sc[c0]||(sc[c0]=(()=>{let c=c0;if(c.length==4)c='#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];const q=document.createElement('canvas');q.width=q.height=64;const h=q.getContext('2d'),gr=h.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'#fff');gr.addColorStop(.22,c);gr.addColorStop(1,c+'00');h.fillStyle=gr;h.fillRect(0,0,64,64);return q})());
-function add(o){nw.push({x:0,y:0,vx:0,vy:0,ax:0,ay:0,l:800,a:-(o.d||0),s:4,s1:null,c:'#ffffff',sh:'c',r:0,vr:0,o:1,f:1,m:'l',...o});if(!on){on=1;tl=performance.now();requestAnimationFrame(lp)}}
+let _pfN=0;function add(o){if(window._duelLeve&&(_pfN++%4))return;nw.push({x:0,y:0,vx:0,vy:0,ax:0,ay:0,l:800,a:-(o.d||0),s:4,s1:null,c:'#ffffff',sh:'c',r:0,vr:0,o:1,f:1,m:'l',...o});if(!on){on=1;tl=performance.now();requestAnimationFrame(lp)}}
 function lp(t){const dt=Math.min(50,t-tl)/1000;tl=t;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,960,540);g.setTransform(1.5,0,0,1.5,0,0);
 ps=ps.concat(nw);nw=[];
 ps=ps.filter(p=>{p.a+=dt*1000;if(p.a<0)return true;const k=p.a/p.l;if(k>=1)return false;
@@ -6917,5 +6926,68 @@ window.addEventListener('load',function(){
 </script>
 <script>/* fundo ambiente pré-borrado uma vez (sem filter de tela cheia por frame) */
 (function(){try{var im=new Image();im.onload=function(){try{var c=document.createElement('canvas');c.width=128;c.height=64;var x=c.getContext('2d');x.filter='blur(6px) brightness(.32) saturate(1.3)';x.drawImage(im,-8,-8,144,80);document.body.style.setProperty('--bgblur','url('+c.toDataURL('image/jpeg',.7)+')')}catch(e){}};im.src='assets/4a51ce07968f612e.webp'}catch(e){}})();
+</script>
+<script>/* ===== PROGRESSO NA NUVEM =====
+   Decks/progresso/gemas/missões sobem atrelados ao ID, autenticados pela chave
+   do ranking (a chave nunca sai daqui além do POST https, como no ranking).
+   Local manda offline; ao voltar, o mais recente vence, com aviso simples. */
+(function(){
+var KEYS=['ycgSaved','ycgSel','ycgProg','ycgRec','ycgNick','ycgAcc','ycgField','ycgBotStars','ycgPfAv','ycgPfBn','ycgZone'];
+var URL_='/.netlify/functions/save',busy=0,ready=0,upT=null,lastSnap='';
+function snap(){var d={};KEYS.forEach(function(k){var v=null;try{v=localStorage.getItem(k)}catch(e){}if(v!=null)d[k]=v});return d}
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function set(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+function syncedT(){return +get('ycgCloudT')||0}
+function localT(){return +get('ycgCloudLocalT')||0}
+function markSynced(t,data){set('ycgCloudT',String(t));set('ycgCloudHash',hash(JSON.stringify(data)));lastSnap=JSON.stringify(data)}
+function post(body){return fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true}).then(function(r){return r.json().catch(function(){return{}}).then(function(d){d._s=r.status;return d})})}
+function creds(){try{if(typeof FR=='undefined'||!FR.pid||typeof rkKey!='function')return null;return{id:FR.pid,k:rkKey()}}catch(e){return null}}
+function applyCloud(t,data){
+ KEYS.forEach(function(k){set(k,data&&data[k]!=null?data[k]:null)});
+ markSynced(t,data||{});set('ycgCloudLocalT',String(t));
+ try{sessionStorage.setItem('ycgCloudMsg','1')}catch(e){}
+ location.reload();
+}
+function upload(forceBase){
+ var c=creds();if(!c||busy)return Promise.resolve();busy=1;
+ var data=snap();if(forceBase==null&&hash(JSON.stringify(data))===get('ycgCloudHash')){busy=0;return Promise.resolve()}var t=Math.max(Date.now(),localT());
+ return post({id:c.id,k:c.k,op:'put',t:t,baseT:forceBase!=null?forceBase:syncedT(),data:data}).then(function(d){
+  busy=0;
+  if(d.ok){markSynced(d.t,data);set('ycgCloudLocalT',String(d.t));return}
+  if(d._s==409&&d.data){ // nuvem mudou: o mais recente vence
+   if(localT()>d.t)return upload(d.t);
+   applyCloud(d.t,d.data);return}
+  // offline/403: tenta de novo depois, local continua mandando
+ }).catch(function(){busy=0});
+}
+function initial(){
+ var c=creds();if(!c){setTimeout(initial,5000);return}
+ var start=function(){post({id:c.id,k:c.k,op:'get'}).then(function(d){
+  if(d._s==403){setTimeout(initial,15000);return} // ranking ainda nao registrou
+  if(!d.ok){setTimeout(initial,30000);return}
+  ready=1;var data=snap(),s=JSON.stringify(data),h=get('ycgCloudHash');
+  lastSnap=s;
+  if(d.data&&d.t>syncedT()&&(!h||hash(s)===h)&&localT()<=d.t){applyCloud(d.t,d.data);return}
+  if(!d.data||hash(s)!==h||localT()>d.t){if(!get('ycgCloudLocalT'))set('ycgCloudLocalT',String(Date.now()));upload(d.data?d.t:0)}
+  else markSynced(d.t,data);
+ }).catch(function(){setTimeout(initial,30000)})};
+ // garante registro no ranking (e rotacao de chave) antes de autenticar na nuvem
+ try{Promise.resolve(rkPost()).then(start,start)}catch(e){start()}
+}
+function watch(){
+ if(!ready||busy)return;
+ var s=JSON.stringify(snap());
+ if(s!==lastSnap){lastSnap=s;set('ycgCloudLocalT',String(Date.now()));
+  clearTimeout(upT);upT=setTimeout(function(){upload()},3000)}
+}
+setInterval(watch,4000);
+document.addEventListener('visibilitychange',function(){if(document.hidden){watch();if(ready)upload()}else if(!ready)initial()});
+window.addEventListener('online',function(){if(ready)upload();else initial()});
+try{if(sessionStorage.getItem('ycgCloudMsg')){sessionStorage.removeItem('ycgCloudMsg');
+ setTimeout(function(){try{ui.lmsg='Progresso da nuvem carregado ☁';draw()}catch(e){}},1600)}}catch(e){}
+setTimeout(initial,2500);
+window.cloudSyncNow=function(){if(ready)upload();else initial()};
+})();
 </script>
 </body></html>
