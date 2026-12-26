@@ -1,29 +1,29 @@
 // Relay de mensagens do Yugimmo — plano B quando o WebRTC (PeerJS) não conecta
 // (NAT simétrico de 4G, Wi-Fi restrito etc.). É uma caixa postal em Netlify Blobs:
 // cada lado posta mensagens numeradas e busca as do outro por polling curto.
-// POST /.netlify/functions/relay {room, role:'h'|'g', sid, seq, msg[, auth]}
-// GET  /.netlify/functions/relay?room=ycg-ABC12&role=g[&sid=...&after=3]
-//   sem sid: últimas mensagens (descoberta do parceiro); com sid: só as novas dele.
+// POST /.netlify/functions/relay {room, role:'h'|'g', sid, seq, msg, auth}
+// GET  /.netlify/functions/relay?room=..&role=g[&sid=..&after=3]
+//        &rsid=<meu sid>&rrole=<meu papel>&pr=<prova>&rpr=<prova da sala>
 //
-// Autenticação (compatível: cliente antigo sem `auth` continua aceito):
-// - Sessão: cada cliente novo gera um token aleatório que nunca sai do aparelho.
+// Autenticação FECHADA (sem legado): toda mensagem e toda leitura exigem prova.
+// - Sessão: cada cliente gera um token aleatório que nunca sai do aparelho.
 //   No handshake manda auth.th = SHA-256(token); o servidor guarda só esse hash
 //   vinculado a (room, role, sid). Cada POST prova a posse com
-//   auth.pr = HMAC-SHA-256(chave=th, "room|role|sid|seq"). Depois de vinculado,
-//   POST nesse sid sem prova válida é recusado (401): quem só sabe o código da
-//   sala e o sid do parceiro não consegue injetar mensagem fingindo ser ele.
-// - Sala: o anfitrião gera um token de sala e registra auth.rv = SHA-256(token)
-//   (só o anfitrião manda rv). O convidado que recebeu o token (link de convite,
-//   convite de amigo ou farol da partida rápida) prova a posse com
-//   auth.rpr = HMAC-SHA-256(chave=rv, "room|g|sid"); prova errada é recusada
-//   quando o rv já está registrado. Prova ausente = legado, aceito.
-// Limite honesto: enquanto o legado for aceito, o código da sala (5 caracteres)
-// continua sendo o segredo compartilhado de verdade — quem tem o código entra
-// como convidado novo (sem token) e lê a caixa postal da sala pelo GET, que
-// segue sem autenticação para não quebrar cliente antigo nem a descoberta.
-// O token fecha a injeção no meio da partida e o convite errado/adulterado;
-// ele NÃO transforma a sala em área restrita. Fechar de vez exigiria recusar
-// convidado sem token (quebra código digitado na mão e cliente antigo).
+//   auth.pr = HMAC-SHA-256(chave=th, "room|role|sid|seq") e cada leitura com
+//   pr = HMAC(th, "room|rrole|rsid|read"). Sem sessão vinculada, sem prova
+//   válida ou com prova errada = 401 (postar e ler).
+// - Sala: o anfitrião registra auth.rv = SHA-256(token de sala). O token vem do
+//   link de convite/convite de amigo/farol da partida rápida; sem link, os dois
+//   lados derivam o mesmo token do código da sala ("ycg-room:"+room), então o
+//   código digitado na mão continua funcionando entre clientes novos. O
+//   convidado prova com auth.rpr = HMAC(rv, "room|g|sid"); na leitura, os dois
+//   provam com rpr = HMAC(rv, "room|rrole|rsid|read"). Antes de o anfitrião
+//   registrar, só vale a prova derivada do código (o servidor calcula igual).
+// Limite honesto: quem conhece o código da sala deriva o token e entra como
+// convidado (é o segredo compartilhado, como sempre foi); na partida rápida o
+// slot é previsível, então um terceiro pode disputar a vaga/leitura dela — o
+// anfitrião trava no primeiro convidado com deck. Clientes antigos (sem auth)
+// NÃO conectam mais pelo relay; o P2P deles continua funcionando.
 import { getStore } from "@netlify/blobs";
 
 const ROOM_RE = /^ycg-([A-Z0-9]{5}|qm-[1-4])$/;
@@ -73,49 +73,52 @@ export const createHandler = (storeFn) => async (req, context) => {
         !SID_RE.test(b.sid || "") || !Number.isInteger(b.seq) || b.seq < 1 || b.seq > 5000 ||
         !b.msg || typeof b.msg !== "object" || Array.isArray(b.msg))
       return json({ error: "dados inválidos" }, 400);
-    // auth é opcional (legado), mas se vier tem que estar bem formado
+    // auth é obrigatória e completa: sem prova válida não posta (sem legado)
     const a = b.auth;
-    if (a !== undefined && (!a || typeof a !== "object" || Array.isArray(a) ||
+    if (!a || typeof a !== "object" || Array.isArray(a) || !HEX64_RE.test(a.pr || "") ||
         (a.th !== undefined && !HEX64_RE.test(a.th)) ||
-        (a.pr !== undefined && !HEX64_RE.test(a.pr)) ||
         (a.rv !== undefined && !HEX64_RE.test(a.rv)) ||
-        (a.rpr !== undefined && !HEX64_RE.test(a.rpr))))
-      return json({ error: "auth inválida" }, 400);
+        (a.rpr !== undefined && !HEX64_RE.test(a.rpr)) ||
+        (b.role === "h" && a.th !== undefined && !HEX64_RE.test(a.rv || "")) ||
+        (b.role === "g" && !HEX64_RE.test(a.rpr || "")))
+      return json({ error: "auth inválida" }, 401);
 
     // --- vínculo de sessão (room, role, sid) -> hash do token ---
     const aKey = `a/${b.room}/${b.role}/${b.sid}`;
     let rec = await store.get(aKey, { type: "json" }).catch(() => null);
     if (rec && now - rec.t > TTL) rec = null; // vínculo vencido: pode revincular
     if (rec) {
-      // sid já vinculado: só o dono do token posta aqui (legado incluso é recusado)
-      if (!a || !eq(a.pr, await hmac(rec.th, `${b.room}|${b.role}|${b.sid}|${b.seq}`)) ||
+      // sid já vinculado: só o dono do token posta aqui
+      if (!eq(a.pr, await hmac(rec.th, `${b.room}|${b.role}|${b.sid}|${b.seq}`)) ||
           (a.th !== undefined && !eq(a.th, rec.th)))
         return json({ error: "token inválido" }, 401);
       if (now - rec.t > 60000) store.setJSON(aKey, { th: rec.th, t: now }).catch(() => {});
-    } else if (a && (a.th !== undefined || a.pr !== undefined)) {
-      // handshake: th + prova consistente vinculam o sid ao token
+    } else {
+      // handshake obrigatório: th + prova consistente vinculam o sid ao token
       if (!a.th || !eq(a.pr, await hmac(a.th, `${b.room}|${b.role}|${b.sid}|${b.seq}`)))
         return json({ error: "token inválido" }, 401);
       await store.setJSON(aKey, { th: a.th, t: now });
     }
-    // sem auth e sem vínculo: cliente antigo, aceito como antes
 
     // --- token de sala: anfitrião registra o verificador, convidado prova ---
     const rKey = `a/${b.room}/room`;
     let rrec = await store.get(rKey, { type: "json" }).catch(() => null);
     if (rrec && now - rrec.t > TTL) rrec = null;
-    if (b.role === "h" && a && a.rv !== undefined) {
-      // primeiro registro vale; divergente não derruba o anfitrião (pode ser
-      // registro velho de outra sala com o mesmo código), só não substitui
-      if (!rrec) await store.setJSON(rKey, { rv: a.rv, t: now });
-      else if (eq(a.rv, rrec.rv) && now - rrec.t > 60000)
+    if (b.role === "h" && a.rv !== undefined) {
+      // primeiro registro vale; rv divergente com registro vivo = recusado
+      // (outra sala com o mesmo código ainda ativa, ou injeção)
+      if (!rrec) { await store.setJSON(rKey, { rv: a.rv, t: now }); rrec = { rv: a.rv, t: now }; }
+      else if (!eq(a.rv, rrec.rv)) return json({ error: "token de sala inválido" }, 401);
+      else if (now - rrec.t > 60000)
         store.setJSON(rKey, { rv: rrec.rv, t: now }).catch(() => {});
     }
-    if (b.role === "g" && a && a.rpr !== undefined && rrec &&
-        !eq(a.rpr, await hmac(rrec.rv, `${b.room}|g|${b.sid}`)))
-      return json({ error: "token de sala inválido" }, 401);
-    // rpr sem registro ainda (convidado chegou antes do anfitrião registrar)
-    // ou sem rpr (legado/código digitado): aceito, ver limite no topo
+    if (b.role === "g") {
+      // prova da sala obrigatória: contra o rv registrado ou, antes do
+      // registro, contra o token derivado do código (código digitado na mão)
+      const rv = rrec ? rrec.rv : await sha256("ycg-room:" + b.room);
+      if (!eq(a.rpr, await hmac(rv, `${b.room}|g|${b.sid}`)))
+        return json({ error: "token de sala inválido" }, 401);
+    }
 
     const key = `m/${b.room}/${b.role}/${b.sid}/${String(b.seq).padStart(8, "0")}`;
     // seq duplicado não sobrescreve a mensagem já gravada
@@ -129,8 +132,23 @@ export const createHandler = (storeFn) => async (req, context) => {
     const q = new URL(req.url).searchParams;
     const room = q.get("room") || "", role = q.get("role") || "";
     const sid = q.get("sid") || "", after = Math.max(0, parseInt(q.get("after") || "0", 10) || 0);
+    const rsid = q.get("rsid") || "", rrole = q.get("rrole") || "";
+    const pr = q.get("pr") || "", rpr = q.get("rpr") || "";
     if (!ROOM_RE.test(room) || !["h", "g"].includes(role) || (sid && !SID_RE.test(sid)))
       return json({ error: "dados inválidos" }, 400);
+    // leitura autenticada: sessão vinculada do leitor + prova da sala
+    if (!SID_RE.test(rsid) || !["h", "g"].includes(rrole) || rrole === role ||
+        !HEX64_RE.test(pr) || !HEX64_RE.test(rpr))
+      return json({ error: "auth inválida" }, 401);
+    const srec = await store.get(`a/${room}/${rrole}/${rsid}`, { type: "json" }).catch(() => null);
+    if (!srec || now - srec.t > TTL ||
+        !eq(pr, await hmac(srec.th, `${room}|${rrole}|${rsid}|read`)))
+      return json({ error: "token inválido" }, 401);
+    let rrec = await store.get(`a/${room}/room`, { type: "json" }).catch(() => null);
+    if (rrec && now - rrec.t > TTL) rrec = null;
+    const rv = rrec ? rrec.rv : await sha256("ycg-room:" + room);
+    if (!eq(rpr, await hmac(rv, `${room}|${rrole}|${rsid}|read`)))
+      return json({ error: "token de sala inválido" }, 401);
     const prefix = `m/${room}/${role}/` + (sid ? sid + "/" : "");
     const { blobs } = await store.list({ prefix });
     const out = [];
