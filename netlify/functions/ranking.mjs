@@ -99,6 +99,8 @@ export const createHandler = (storeFn) => async (req, context) => {
   } catch {
     return json({ error: "json" }, 400);
   }
+  if (!b || typeof b !== "object" || Array.isArray(b))
+    return json({ error: "dados inválidos" }, 400);
   const id = String(b.id || "");
   if (!ID_RE.test(id) || typeof b.k !== "string" || b.k.length < 12 || b.k.length > 64)
     return json({ error: "dados inválidos" }, 400);
@@ -119,12 +121,14 @@ export const createHandler = (storeFn) => async (req, context) => {
   const old = await store.get(key, { type: "json" }).catch(() => null);
   const kh = await sha256(b.k);
 
+  let authCurrent = !old;
   if (old) {
     // autenticação: hash atual, chave antiga em texto puro (migração) ou chave
     // anterior dentro da janela de rotação
+    authCurrent =
+      (old.kh && eq(old.kh, kh)) || (typeof old.k === "string" && eq(old.k, b.k));
     const okKey =
-      (old.kh && eq(old.kh, kh)) ||
-      (typeof old.k === "string" && eq(old.k, b.k)) ||
+      authCurrent ||
       (old.khPrev && now - (old.prevT || 0) < PREV_KEY_MS && eq(old.khPrev, kh));
     if (!okKey) {
       ip.fails.push(now);
@@ -193,9 +197,11 @@ export const createHandler = (storeFn) => async (req, context) => {
     if (dw + dl === 0) rt = base.rt; // sem partida nova, rating não anda
   }
 
-  // rotação de chave: cliente manda `nk` (chave forte nova); a antiga vale por 30 dias
-  let khFinal = kh, khPrev = old?.khPrev, prevT = old?.prevT;
-  if (nk) {
+  // rotação de chave: cliente manda `nk` (chave forte nova); a antiga vale por 30 dias.
+  // Só a chave ATUAL pode rotacionar: quem só tem a chave anterior (janela de
+  // rotação) não troca a chave de novo nem reverte o hash atual.
+  let khFinal = authCurrent ? kh : old.kh, khPrev = old?.khPrev, prevT = old?.prevT;
+  if (nk && authCurrent) {
     khPrev = kh;
     prevT = now;
     khFinal = await sha256(nk);
