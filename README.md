@@ -43,3 +43,27 @@ ritmo de quem joga de verdade.
 
 Salvo no `localStorage` do navegador (deck, coleção, rating, amigos).
 Limpar os dados do site apaga o progresso.
+
+## Relay e presença (autenticação compatível)
+
+Quando o WebRTC não conecta, o duelo passa pelo relay
+(`netlify/functions/relay.mjs`). Clientes novos geram um token de sessão que
+nunca sai do aparelho: mandam só o SHA-256 dele no handshake e provam a posse
+com HMAC em cada mensagem; depois de vinculado, ninguém injeta mensagem
+fingindo ser aquele jogador. O anfitrião gera também um token de sala,
+entregue no link de convite, no convite de amigo e no farol da partida
+rápida; o convidado prova a posse com HMAC e prova errada é recusada.
+Cliente antigo sem token continua aceito (legado).
+
+Limite honesto: enquanto o legado for aceito, o código da sala (5 caracteres)
+continua sendo o segredo compartilhado de verdade — quem tem o código entra
+como convidado novo e lê a caixa postal da sala. O token fecha a injeção no
+meio da partida e o convite adulterado; não transforma a sala em área
+restrita. Fechar de vez exigiria recusar convidado sem token, quebrando o
+código digitado na mão e os clientes antigos.
+
+A presença de amigos (PeerJS) é assinada com ECDSA P-256: a chave privada
+fica no aparelho (fora do export de save) e a pública do amigo é fixada no
+primeiro contato assinado. Depois disso, convite/remover/recusar/aceitar e o
+status online só valem com assinatura válida daquela chave. Amigo em cliente
+antigo, que nunca assinou, continua funcionando como antes.
