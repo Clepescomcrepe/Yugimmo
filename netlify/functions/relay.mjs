@@ -37,11 +37,15 @@ export const createHandler = (storeFn) => async (req, context) => {
     if (raw.length > 220000) return json({ error: "grande demais" }, 413);
     let b;
     try { b = JSON.parse(raw); } catch { return json({ error: "json" }, 400); }
-    if (!ROOM_RE.test(b.room || "") || !["h", "g"].includes(b.role) ||
-        !SID_RE.test(b.sid || "") || !Number.isInteger(b.seq) || b.seq < 1 || b.seq > 100000 ||
-        !b.msg || typeof b.msg !== "object")
+    if (!b || typeof b !== "object" || Array.isArray(b) ||
+        !ROOM_RE.test(b.room || "") || !["h", "g"].includes(b.role) ||
+        !SID_RE.test(b.sid || "") || !Number.isInteger(b.seq) || b.seq < 1 || b.seq > 5000 ||
+        !b.msg || typeof b.msg !== "object" || Array.isArray(b.msg))
       return json({ error: "dados inválidos" }, 400);
     const key = `m/${b.room}/${b.role}/${b.sid}/${String(b.seq).padStart(8, "0")}`;
+    // seq duplicado não sobrescreve a mensagem já gravada
+    if (await store.get(key, { type: "json" }).catch(() => null))
+      return json({ error: "seq duplicado" }, 409);
     await store.setJSON(key, { t: now, msg: b.msg });
     return json({ ok: true });
   }

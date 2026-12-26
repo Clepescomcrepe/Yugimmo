@@ -1,7 +1,14 @@
 // Service worker do Yugimmo: assets (nome com hash) em cache-first,
 // pagina em network-first com fallback pro cache (joga offline depois da 1a visita).
-const CACHE = "yugimmo-v1";
-self.addEventListener("install", (e) => self.skipWaiting());
+const CACHE = "yugimmo-v2";
+const PRECACHE = ["/", "/manifest.webmanifest", "/assets/peerjs-1.5.4.min.js"];
+self.addEventListener("install", (e) =>
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => Promise.allSettled(PRECACHE.map((u) => c.add(u))))
+      .then(() => self.skipWaiting())
+  )
+);
 self.addEventListener("activate", (e) =>
   e.waitUntil(
     caches.keys()
@@ -18,8 +25,10 @@ self.addEventListener("fetch", (e) => {
       caches.match(e.request).then((hit) =>
         hit ||
         fetch(e.request).then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(e.request, copy));
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(e.request, copy));
+          }
           return res;
         })
       )
@@ -29,8 +38,10 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(
     fetch(e.request)
       .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(e.request, copy));
+        if (res.ok && url.pathname === "/" && !url.search) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put("/", copy));
+        }
         return res;
       })
       .catch(() => caches.match(e.request).then((hit) => hit || caches.match("/")))

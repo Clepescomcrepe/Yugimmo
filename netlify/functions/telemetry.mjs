@@ -4,7 +4,10 @@
 // GET devolve os últimos 14 dias agregados.
 import { getStore } from "@netlify/blobs";
 
-const EV_RE = /^[a-z_]{3,32}$/;
+const EV_OK = new Set([
+  "room_create", "room_p2p", "room_relay", "join_p2p", "join_relay", "join_fail",
+  "qm_start", "qm_bot", "qm_p2p", "qm_relay", "game_end_bot", "game_end_online",
+]);
 const json = (o, s = 200, extra = {}) =>
   new Response(JSON.stringify(o), {
     status: s,
@@ -44,21 +47,29 @@ export const createHandler = (storeFn) => async (req, context) => {
   if (raw.length > 20000) return json({ error: "grande demais" }, 413);
   let b;
   try { b = JSON.parse(raw); } catch { return json({ error: "json" }, 400); }
+  if (!b || typeof b !== "object" || Array.isArray(b) ||
+      (b.ev !== undefined && (!b.ev || typeof b.ev !== "object" || Array.isArray(b.ev))) ||
+      (b.cards !== undefined && (!b.cards || typeof b.cards !== "object" || Array.isArray(b.cards))))
+    return json({ error: "dados inválidos" }, 400);
 
   const key = dayKey(new Date(now));
   const rec = (await store.get(key, { type: "json" }).catch(() => null)) || { ev: {}, cards: {} };
   let total = 0;
   for (const [k, v] of Object.entries(b.ev || {})) {
-    if (!EV_RE.test(k) || !Number.isInteger(v) || v < 1 || v > 1000) continue;
+    if (!EV_OK.has(k) || !Number.isInteger(v) || v < 1 || v > 200) continue;
+    if (total + v > 500) continue; // teto da soma de eventos por envio
     rec.ev[k] = (rec.ev[k] || 0) + v;
     total += v;
   }
-  let cardKinds = 0;
+  let cardKinds = 0, cardTotal = 0;
   for (const [k, v] of Object.entries(b.cards || {})) {
-    if (typeof k !== "string" || k.length > 60 || !Number.isInteger(v) || v < 1 || v > 1000) continue;
+    if (cardKinds >= 100) break; // teto de tipos de carta por envio
+    if (typeof k !== "string" || !k || k.length > 60 || !Number.isInteger(v) || v < 1 || v > 200) continue;
+    if (cardTotal + v > 1000) continue; // teto da soma de cartas por envio
     if (!(k in rec.cards) && Object.keys(rec.cards).length >= 800) continue;
     rec.cards[k] = (rec.cards[k] || 0) + v;
-    if (++cardKinds > 200) break;
+    cardKinds++;
+    cardTotal += v;
   }
   if (!total && !cardKinds) return json({ error: "vazio" }, 400);
   await store.setJSON(key, rec);
