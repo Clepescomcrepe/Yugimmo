@@ -4748,7 +4748,7 @@ later(TT,()=>R.remove());
 return DUR}
 
 /* ===== XYZ: INVOCAÇÃO XYZ (cinema) ===== */
-window.XYZIMG={'Garota Gagaga':'assets/b9c0d6250042dc5b.jpg','Super Tengen Toppa':'assets/eeeb7d79333cadee.jpg','Super Galaxy Gurren':'assets/6b866bd4ffc1abf5.jpg','Plasma Super Giganteum':'assets/39192a655093eaf2.jpg'};
+window.XYZIMG={'Shang-Chi':'assets/card-shang-chi.jpg','Garota Gagaga':'assets/b9c0d6250042dc5b.jpg','Super Tengen Toppa':'assets/eeeb7d79333cadee.jpg','Super Galaxy Gurren':'assets/6b866bd4ffc1abf5.jpg','Plasma Super Giganteum':'assets/39192a655093eaf2.jpg'};
 SFX.xyz=(c,o,t)=>{const G=(f0,f1,d,ty,v,at,dl)=>{const s=c.createOscillator(),g=c.createGain();s.type=ty;s.frequency.setValueAtTime(f0,t+dl);if(f1)s.frequency.exponentialRampToValueAtTime(f1,t+dl+d);g.gain.setValueAtTime(.0001,t+dl);g.gain.exponentialRampToValueAtTime(v,t+dl+at);g.gain.exponentialRampToValueAtTime(.0001,t+dl+d);s.connect(g);g.connect(o);s.start(t+dl);s.stop(t+dl+d+.05)},
 Z=(d,v,f0,f1,dl,ty)=>{const n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type=ty;f.frequency.setValueAtTime(f0,t+dl);f.frequency.exponentialRampToValueAtTime(f1,t+dl+d);const g=c.createGain();g.gain.setValueAtTime(v,t+dl);g.gain.exponentialRampToValueAtTime(.0001,t+dl+d);s.connect(f);f.connect(g);g.connect(o);s.start(t+dl)};
 G(70,820,1.45,'sawtooth',.1,1.35,.05);G(140,1640,1.45,'sine',.07,1.35,.05);
