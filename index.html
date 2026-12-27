@@ -670,11 +670,12 @@ body.lc #pad,body.lc #fsb,body.lc #snd{display:none!important}
 .dut b{font-weight:normal}.dut i{font-style:normal}
 .dua{position:absolute;left:0;right:0;top:20px;bottom:0;display:flex;align-items:center;justify-content:center}
 .du.cls .dua{background:repeating-linear-gradient(0deg,#6b3a1c 0 2px,#8a4d22 2px 4px)}
-.du.cls .dua:before,.du.evt .dua:before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 22%,#00000099 22% 30%,transparent 30% 70%,#00000099 70% 78%,transparent 78%)}
-.du.evt .dua{background:linear-gradient(90deg,#1c2a8c,#3a1d8f 50%,#1c2a8c)}
+.du.cls .dua:before,.du.rel .dua:before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 22%,#00000099 22% 30%,transparent 30% 70%,#00000099 70% 78%,transparent 78%)}
+.du.rel .dua{background:linear-gradient(90deg,#4a3405,#8a6208 50%,#4a3405)}
 .dum{position:relative;width:52px;height:52px;transform:rotate(45deg);border:2px solid #1c2a1f;background:#2a2118;display:flex;align-items:center;justify-content:center;margin-top:-8px}
 .dum b{transform:rotate(-45deg);font-size:11px;color:#e8b878;font-weight:bold}
-.dum.ev{background:#12206a;border-color:#6fe3ff}.dum.ev b{color:#9fe8ff}
+.dum.rl{background:#3a2a05;border-color:#ffd35c}.dum.rl b{color:#ffe28a;font-size:20px}
+.du.rel .duf{font-size:9px;background:linear-gradient(90deg,#f47a3b 0 32%,#3a3a3a 32%)}.du.rel .duf b{width:32%}.du.rel .duf span{padding-right:26px}
 .duf{position:absolute;left:0;right:0;bottom:0;height:22px;background:linear-gradient(90deg,#f47a3b 0 40%,#3a3a3a 40%);display:flex;align-items:center;font-size:11px;z-index:2}
 .duf b{width:40%;text-align:center;font-weight:normal}.duf span{flex:1;text-align:center;white-space:nowrap}
 .du.sm .dua{top:20px;bottom:14px}.du.sm .dut{height:18px;line-height:18px}
@@ -4177,7 +4178,7 @@ tg('Brilhos','glow'),tg('Partículas e raios','fx'),tg('Animações dos menus','
 ]}
 function duelCfg(i){const it=cfgAll().map((x,k)=>[typeof x[0]=='function'?x[0]():x[0],()=>{try{x[1]()}catch(e){}duelCfg(k)}]);it.push(['Voltar ao duelo',null]);ui.menu={it,i:i||0,cfg:1}}
 const SUBS={
-duels:{t:'DUELOS',it:[['Partida rápida',()=>quickMatch()],['Cidade dos Duelistas',()=>duSoon()],['Criar sala',()=>createRoom()],['Entrar com código',()=>{ui.scr='code';ui.ci=0}],['Partidas ao vivo',()=>liveOpen()],['Desafio de bots',()=>{ui.scr='bots';ui.bi=Math.max(0,BOTS.findIndex(x=>x.n=='Yugi'))}],['Histórico de partidas',()=>mhOpen()],['Tabela de Classificação',()=>rkOpen()]]},
+duels:{t:'DUELOS',it:[['Partida rápida',()=>quickMatch()],[()=> 'Duelo relâmpago: '+(window._relampago?'LIGADO ⚡':'desligado'),()=>{if(window.relToggle)relToggle()}],['Criar sala',()=>createRoom()],['Entrar com código',()=>{ui.scr='code';ui.ci=0}],['Partidas ao vivo',()=>liveOpen()],['Desafio de bots',()=>{ui.scr='bots';ui.bi=Math.max(0,BOTS.findIndex(x=>x.n=='Yugi'))}],['Histórico de partidas',()=>mhOpen()],['Tabela de Classificação',()=>rkOpen()]]},
 extras:{t:'EXTRAS',it:[[()=>'Progressão · Nv '+PG.lv()+(PG.badge()?' ●':''),()=>{ui.scr='prog';ui.pt=1;ui.pi=0;ui.po=0;ui.pm=''}],['Álbum de cartas',()=>{albSync();ui.scr='alb';ui.ai=0;ui.insp=null}],['Histórico de duelos',()=>histOpen()],['Como jogar',()=>{ui.scr='help'}],['Instalar o jogo como app',()=>{if(window.installApp)installApp()}]]},
 settings:{t:'CONFIGURAÇÕES',it:[...cfgAll(),['Voltar',()=>{ui.scr='menu'}]]}
 };
@@ -4189,7 +4190,6 @@ function subDraw(){if(ui.sub=='duels')return duelosHTML();const S=SUBS[ui.sub],W
 const DU_POS=[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]];
 const DU_NB={0:{U:4,D:2,L:1,R:1},1:{U:7,D:6,L:0,R:0},2:{U:0,D:4,L:6,R:3},3:{U:0,D:5,L:2,R:6},4:{U:2,D:0,L:7,R:5},5:{U:3,D:0,L:4,R:7},6:{U:1,D:7,L:3,R:2},7:{U:6,D:1,L:5,R:4}};
 function duNav(i,b){ui.dmsg='';const n=DU_NB[i];return n&&n[b]!=null?n[b]:i}
-function duSoon(){ui.dmsg='Cidade dos Duelistas: em breve!';clearTimeout(window._dmt);window._dmt=setTimeout(()=>{ui.dmsg='';try{draw()}catch(e){}},2500)}
 function duTap(k){ui.si=k;try{SUBS.duels.it[k][1]()}catch(e){}try{draw()}catch(e){}}
 function duelosHTML(){
 const d=new Date(),mm=d.getMonth()+1,end=new Date(d.getFullYear(),mm,0).getDate(),
@@ -4200,10 +4200,10 @@ const card=(k,cls,tt,r,art,foot)=>`<div class="du ${cls}${sel(k)}" onpointerdown
 const sm=(k,cls,tt,sub)=>`<div class="du ${cls} sm${sel(k)}" onpointerdown="event.stopPropagation();duTap(${k})"><div class="dut"><b>${tt}</b></div><div class="dua"><span class="duic"></span></div><div class="dus">${sub}</div></div>`;
 return `<div class="duh"><span class="dub"></span><b>Menu Duelo</b></div>`
 +`<div class="dus1"><div class="dsl" style="left:16px;top:44px">Partida por Classe</div>`
-+`<div class="dsl" style="left:416px;top:44px">Eventos</div></div>`
++`<div class="dsl" style="left:416px;top:44px">Modo Rápido</div></div>`
 +`<div class="dsl" style="left:16px;top:176px">Partida Casual</div>`
 +`<div class="dpos" style="left:16px;top:62px;width:384px;height:108px">`+card(0,'cls','Padrão','Season '+season,'<span class="dum"><b>'+RK[rk][0]+'</b></span>',`<div class="duf"><b>Aberta</b><span>${dt}${nx}</span></div>`)+`</div>`
-+`<div class="dpos" style="left:416px;top:62px;width:208px;height:108px">`+card(1,'evt','CIDADE DOS DUELISTAS','','<span class="dum ev"><b>CIDADE</b></span>',`<div class="duf"><b>Em breve</b><span>Aguarde</span></div>`)+`</div>`
++`<div class="dpos" style="left:416px;top:62px;width:208px;height:108px">`+card(1,'rel','⚡ DUELO RELÂMPAGO','','<span class="dum rl"><b>⚡</b></span>',`<div class="duf"><b>${window._relampago?'LIGADO':'desligado'}</b><span>4000 PV · 60s/turno</span></div>`)+`</div>`
 +`<div class="dpos" style="left:16px;top:194px;width:188px;height:58px">`+sm(2,'c1','Sala de Duelo','Criar sala')+`</div>`
 +`<div class="dpos" style="left:212px;top:194px;width:188px;height:58px">`+sm(3,'c2d','Entrar com código','Usar código da sala')+`</div>`
 +`<div class="dpos" style="left:16px;top:258px;width:188px;height:58px">`+sm(4,'c3','Partidas ao vivo','Assistir duelos')+`</div>`
@@ -7172,15 +7172,7 @@ try{window._relampago=localStorage.ycgRelampago=='1'?1:0}catch(e){window._relamp
 window.relToggle=function(){window._relampago=window._relampago?0:1;try{localStorage.ycgRelampago=String(window._relampago)}catch(e){}
  try{ui.dmsg=window._relampago?'⚡ Duelo relâmpago LIGADO: 4000 PV e 60s por turno (estourou, passa o turno)':'Duelo relâmpago desligado: 8000 PV e relógio normal';clearTimeout(window._dmt);window._dmt=setTimeout(function(){ui.dmsg='';try{draw()}catch(e){}},3200)}catch(e){}
  try{draw()}catch(e){}};
-/* item no menu Duelos (dentro do jogo, sem flutuar) */
-try{var _du=SUBS.duels.it;_du.push([function(){return 'Duelo relâmpago: '+(window._relampago?'LIGADO ⚡':'desligado')},function(){relToggle()}]);
- /* navegação do grid ganha o item extra via L/R a partir do último */
- var _dn=duNav;window.duNav=function(i,b){if(i===8)return (b=='L'||b=='U')?7:8;if(i===7&&b=='R')return 8;return _dn(i,b)};
-}catch(e){console.error('relmenu',e)}
-/* duelosHTML: mostra estado do relâmpago no rodapé do menu */
-try{var _dh=duelosHTML;window.duelosHTML=function(){var h=_dh();
- var extra='<div class="dpos" style="left:416px;top:318px;width:208px;height:28px"><div class="du c6 sm'+(ui.si==8?' sel':'')+'" onpointerdown="event.stopPropagation();duTap(8)"><div class="dut"><b>⚡ Relâmpago: '+(window._relampago?'LIGADO':'desligado')+'</b></div><div class="dus">4000 PV · 60s/turno</div></div></div>';
- return h.replace('<div class="hint">',extra+'<div class="hint">')};}catch(e){console.error('relhtml',e)}
+/* card do relâmpago fica no Menu Duelo (índice 1, lugar do antigo card de eventos) */
 
 /* ---- EMOTES ---- */
 var EMOS=['💬 Boa jogada!','💬 Isso vai doer...','💬 Kuriboh! 🫴🌹','💬 Que duelo!','💬 Não acredito!','💬 Boa sorte!','💬 Vem tranquilo 😎','💬 GG!'];
