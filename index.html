@@ -2029,8 +2029,8 @@ const tryJoin=i=>{if(fin)return;host=false;try{_rlHost&&_rlHost.close()}catch(e)
  rc=relayConn('ycg-qm-'+i,'g',()=>!fin||conn===rc);
  rc.on('data',d=>onData(d,rc));
  rc.on('close',()=>{if(ok&&conn===rc)gone('Conexão encerrada.')});
- preloadDeck(myDeck());rc.send({deck:myDeck(),pf:myProf()});
- const rdi=setInterval(()=>{if(ok||fin){clearInterval(rdi);return}rc.send({deck:myDeck(),pf:myProf()})},8000);
+ preloadDeck(myDeck());rc.send({deck:myDeck(),pf:myProf(),rel:window._relampago?1:0});
+ const rdi=setInterval(()=>{if(ok||fin){clearInterval(rdi);return}rc.send({deck:myDeck(),pf:myProf(),rel:window._relampago?1:0})},8000);
  if(!p)return;
  p.on('error',()=>{});
  p.on('open',()=>{if(fin||ok)return;const c=p.connect('ycg-qm-'+i,{reliable:true});
@@ -4178,11 +4178,12 @@ tg('Brilhos','glow'),tg('Partículas e raios','fx'),tg('Animações dos menus','
 ]}
 function duelCfg(i){const it=cfgAll().map((x,k)=>[typeof x[0]=='function'?x[0]():x[0],()=>{try{x[1]()}catch(e){}duelCfg(k)}]);it.push(['Voltar ao duelo',null]);ui.menu={it,i:i||0,cfg:1}}
 const SUBS={
-duels:{t:'DUELOS',it:[['Partida rápida',()=>quickMatch()],[()=> 'Duelo relâmpago: '+(window._relampago?'LIGADO ⚡':'desligado'),()=>{if(window.relToggle)relToggle()}],['Criar sala',()=>createRoom()],['Entrar com código',()=>{ui.scr='code';ui.ci=0}],['Partidas ao vivo',()=>liveOpen()],['Desafio de bots',()=>{ui.scr='bots';ui.bi=Math.max(0,BOTS.findIndex(x=>x.n=='Yugi'))}],['Histórico de partidas',()=>mhOpen()],['Tabela de Classificação',()=>rkOpen()]]},
+duels:{t:'DUELOS',it:[['Partida rápida',()=>{window._relampago=0;quickMatch()}],['Duelo relâmpago',()=>{ui.sub='relampago';ui.si=0}],['Criar sala',()=>{window._relampago=0;createRoom()}],['Entrar com código',()=>{window._relampago=0;ui.scr='code';ui.ci=0}],['Partidas ao vivo',()=>liveOpen()],['Desafio de bots',()=>{window._relampago=0;ui.scr='bots';ui.bi=Math.max(0,BOTS.findIndex(x=>x.n=='Yugi'))}],['Histórico de partidas',()=>mhOpen()],['Tabela de Classificação',()=>rkOpen()]]},
+relampago:{t:'⚡ DUELO RELÂMPAGO · 4000 PV · 60s/turno',it:[['Partida rápida relâmpago',()=>{window._relampago=1;quickMatch()}],['Criar sala relâmpago',()=>{window._relampago=1;createRoom()}],['Entrar com código (relâmpago)',()=>{window._relampago=1;ui.scr='code';ui.ci=0}],['Desafio de bots relâmpago',()=>{window._relampago=1;ui.scr='bots';ui.bi=Math.max(0,BOTS.findIndex(x=>x.n=='Yugi'))}],['Voltar',()=>{ui.sub='duels';ui.si=1}]]},
 extras:{t:'EXTRAS',it:[[()=>'Progressão · Nv '+PG.lv()+(PG.badge()?' ●':''),()=>{ui.scr='prog';ui.pt=1;ui.pi=0;ui.po=0;ui.pm=''}],['Álbum de cartas',()=>{albSync();ui.scr='alb';ui.ai=0;ui.insp=null}],['Histórico de duelos',()=>histOpen()],['Como jogar',()=>{ui.scr='help'}],['Instalar o jogo como app',()=>{if(window.installApp)installApp()}]]},
 settings:{t:'CONFIGURAÇÕES',it:[...cfgAll(),['Voltar',()=>{ui.scr='menu'}]]}
 };
-function pSub(b){const u=ui,S=SUBS[u.sub];if(u.sub=='duels'&&(b=='U'||b=='D'||b=='L'||b=='R')){u.si=duNav(u.si,b);return}if(b=='U')u.si=(u.si+S.it.length-1)%S.it.length;if(b=='D')u.si=(u.si+1)%S.it.length;if(b=='B')u.scr='menu';if(b=='A'){if(window._cfgGuard&&Date.now()<window._cfgGuard)return;S.it[u.si][1]()}}
+function pSub(b){const u=ui,S=SUBS[u.sub];if(u.sub=='duels'&&(b=='U'||b=='D'||b=='L'||b=='R')){u.si=duNav(u.si,b);return}if(b=='U')u.si=(u.si+S.it.length-1)%S.it.length;if(b=='D')u.si=(u.si+1)%S.it.length;if(b=='B'){if(u.sub=='relampago'){u.sub='duels';u.si=1}else u.scr='menu'}if(b=='A'){if(window._cfgGuard&&Date.now()<window._cfgGuard)return;S.it[u.si][1]()}}
 function subTap(k){ui.si=k;try{pSub('A')}catch(e){console.error(e)}try{draw()}catch(e){}}
 function subDraw(){if(ui.sub=='duels')return duelosHTML();const S=SUBS[ui.sub],W0=Math.max(0,Math.min(ui.si-5,S.it.length-11));return`<div class="subp"><div class="subh"><span class="subbk">‹</span>${S.t}</div><div class="subl">${S.it.map((x,k)=>k<W0||k>=W0+11?'':`<div class="subi${k==ui.si?' sel':''}" onpointerdown="event.stopPropagation();subTap(${k})">${k==ui.si?HN:HF}${typeof x[0]=='function'?x[0]():x[0]}</div>`).join('')}</div></div><div class="hint">↑↓ escolher · A confirmar · B voltar</div>`}
 
@@ -4203,7 +4204,7 @@ return `<div class="duh"><span class="dub"></span><b>Menu Duelo</b></div>`
 +`<div class="dsl" style="left:416px;top:44px">Modo Rápido</div></div>`
 +`<div class="dsl" style="left:16px;top:176px">Partida Casual</div>`
 +`<div class="dpos" style="left:16px;top:62px;width:384px;height:108px">`+card(0,'cls','Padrão','Season '+season,'<span class="dum"><b>'+RK[rk][0]+'</b></span>',`<div class="duf"><b>Aberta</b><span>${dt}${nx}</span></div>`)+`</div>`
-+`<div class="dpos" style="left:416px;top:62px;width:208px;height:108px">`+card(1,'rel','⚡ DUELO RELÂMPAGO','','<span class="dum rl"><b>⚡</b></span>',`<div class="duf"><b>${window._relampago?'LIGADO':'desligado'}</b><span>4000 PV · 60s/turno</span></div>`)+`</div>`
++`<div class="dpos" style="left:416px;top:62px;width:208px;height:108px">`+card(1,'rel','⚡ DUELO RELÂMPAGO','','<span class="dum rl"><b>⚡</b></span>',`<div class="duf"><b>Entrar</b><span>4000 PV · 60s/turno</span></div>`)+`</div>`
 +`<div class="dpos" style="left:16px;top:194px;width:188px;height:58px">`+sm(2,'c1','Sala de Duelo','Criar sala')+`</div>`
 +`<div class="dpos" style="left:212px;top:194px;width:188px;height:58px">`+sm(3,'c2d','Entrar com código','Usar código da sala')+`</div>`
 +`<div class="dpos" style="left:16px;top:258px;width:188px;height:58px">`+sm(4,'c3','Partidas ao vivo','Assistir duelos')+`</div>`
@@ -4392,7 +4393,7 @@ return{
  duel(id){
   const f=D.f[fi(id)];if(!f)return'Amigo não encontrado.';
   if(!pp||!pOpen)return'Sem conexão com o servidor de amigos. Tente de novo em instantes.';
-  createRoom();let n=0;
+  window._relampago=0;createRoom();let n=0;
   const send=()=>{const code=ui.code;ui.msg='Convite enviado para '+nm(f)+'. Aguardando resposta... (B cancela)';draw();
    ask(id,{...hi(),fr:'duel',code,tok:ui.rtok||''},r=>{
     if(ui.scr!='wait'||ui.code!==code||!host)return;
@@ -4540,7 +4541,7 @@ function pAddId(b){
  if(b=='A'){const r=FR.sendReq(u.frId.join(''));u.frMsg=r.msg;if(r.ok)u.scr='amig'}
  if(b=='B'){u.scr='amig';u.frMsg=''}}
 
-function pCode(b){const u=ui;if(b=='L')u.ci=Math.max(0,u.ci-1);if(b=='R')u.ci=Math.min(4,u.ci+1);if(b=='U'||b=='D')u.code[u.ci]=CH[(CH.indexOf(u.code[u.ci])+(b=='U'?1:CH.length-1))%CH.length];if(b=='A'){ui.rid=null;join()}if(b=='B')u.scr='menu'}
+function pCode(b){const u=ui;if(b=='L')u.ci=Math.max(0,u.ci-1);if(b=='R')u.ci=Math.min(4,u.ci+1);if(b=='U'||b=='D')u.code[u.ci]=CH[(CH.indexOf(u.code[u.ci])+(b=='U'?1:CH.length-1))%CH.length];if(b=='A'){ui.rid=null;join()}if(b=='B')u.scr=(u.sub=='relampago'?'sub':'menu')}
 // ===== ENTRAR COM CÓDIGO: digitar no teclado, colar (Ctrl+V) ou tocar no código (celular) =====
 (function(){const fill=t=>{t=String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);if(!t)return 0;for(let k=0;k<t.length;k++)ui.code[k]=t[k];ui.ci=Math.min(4,t.length);if(t.length==5){ui.ci=4;ui.rid=null;draw();join()}else draw();return 1};
 addEventListener('keydown',e=>{if(ui.scr!='code'||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
@@ -7168,11 +7169,9 @@ body.cfgCalm #chainbox .chl.hi{transform:none}
 <script>
 /* ===== JOGABILIDADE: corrente c/ timer, relâmpago, emotes, replay no fim ===== */
 (function(){
-try{window._relampago=localStorage.ycgRelampago=='1'?1:0}catch(e){window._relampago=0}
-window.relToggle=function(){window._relampago=window._relampago?0:1;try{localStorage.ycgRelampago=String(window._relampago)}catch(e){}
- try{ui.dmsg=window._relampago?'⚡ Duelo relâmpago LIGADO: 4000 PV e 60s por turno (estourou, passa o turno)':'Duelo relâmpago desligado: 8000 PV e relógio normal';clearTimeout(window._dmt);window._dmt=setTimeout(function(){ui.dmsg='';try{draw()}catch(e){}},3200)}catch(e){}
- try{draw()}catch(e){}};
-/* card do relâmpago fica no Menu Duelo (índice 1, lugar do antigo card de eventos) */
+/* relâmpago é MODO (submenu no Menu Duelo), não liga/desliga: a flag vale só
+   pra partida aberta por ele (ou recebida via rel:1) e não fica salva */
+window._relampago=0;try{localStorage.removeItem('ycgRelampago')}catch(e){}
 
 /* ---- EMOTES ---- */
 var EMOS=['💬 Boa jogada!','💬 Isso vai doer...','💬 Kuriboh! 🫴🌹','💬 Que duelo!','💬 Não acredito!','💬 Boa sorte!','💬 Vem tranquilo 😎','💬 GG!'];
@@ -7189,7 +7188,7 @@ window.emoMenu=function(){ui.menu={keep:1,cfg:1,it:EMOS.map(function(s,k){return
 /* emotes no menu de pausa (S) do duelo */
 try{var _pg=pGame;window.pGame=function(b){
  if(b=='S'&&V&&V.win==null&&!ui.menu&&!ui.rpl){_pg(b);
-  if(ui.menu&&!V.spec){ui.menu.keep=1;ui.menu.it.splice(Math.max(0,ui.menu.it.length-1),0,['💬 Emotes',function(){emoMenu()}]);try{draw()}catch(e){}}
+  if(ui.menu&&!V.spec){ui.menu.keep=1;ui.menu.it.splice(Math.max(0,ui.menu.it.length-1),0,['Emotes',function(){emoMenu()}]);try{draw()}catch(e){}}
   return}
  return _pg(b)};}catch(e){console.error('emomenu',e)}
 
