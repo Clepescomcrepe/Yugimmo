@@ -7152,19 +7152,35 @@ window.cloudSyncNow=function(){if(ready)upload();else initial()};
 #cpm .tqbar,#tqb .tqbar{height:5px;margin:6px 12px 2px;background:#0008;border:1px solid #d8b43a;border-radius:3px;margin-top:5px;overflow:hidden}
 #cpm .tqbar i,#tqb .tqbar i{display:block;height:100%;background:linear-gradient(90deg,#d8b43a,#ffd35c)}
 body.duelLeve #emo{box-shadow:none}
-#chainbox{position:absolute;left:8px;top:112px;z-index:43;width:178px;padding:6px 7px;border:2px solid #d8b43a;border-radius:12px;background:#101018e8;color:#fff;pointer-events:none;box-shadow:0 4px 14px #000a}
-#chainbox .chh{font-size:11px;font-weight:bold;color:#ffd35c;letter-spacing:1px;text-align:center;margin-bottom:5px}
-#chainbox .chl{display:flex;align-items:center;gap:6px;padding:3px 4px;border:1px solid #d8b43a55;border-radius:8px;margin-top:4px;background:#1a1a2acc;font-size:11px;line-height:1.15}
-#chainbox .chl img{width:26px;height:36px;object-fit:cover;border-radius:4px;flex:none}
-#chainbox .chl span{flex:1}
+/* corrente na linguagem do duelo: modal azul do jogo (#cpm) + faixa roxa (#tqb) */
+#chainbox{position:absolute;left:8px;top:104px;z-index:43;width:218px;padding:0 0 6px;border:2px solid #fff;border-radius:9px;background:linear-gradient(#1b2f70,#09123a);color:#e8eef8;pointer-events:none;box-shadow:0 0 16px #29d9,0 6px 14px #000b,inset 0 0 8px #fff3;animation:cpin .22s ease-out;overflow:hidden}
+#chainbox .chh{padding:5px 0 4px;text-align:center;font-size:12px;white-space:nowrap;letter-spacing:.3px;background:linear-gradient(#3a56c8,#1a2a80);border-bottom:2px solid #fff;box-shadow:inset 0 0 6px #fff4}
+#chainbox .chh::before,#chainbox .chh::after{content:'\25C6';color:#ffd35c;font-size:8px;margin:0 8px;vertical-align:1px;text-shadow:0 0 6px #ffb800}
+#chainbox .chh b{color:#ffd35c;text-shadow:0 0 8px #ffb80088,1px 1px 0 #000}
+#chainbox .chl{display:flex;align-items:center;gap:6px;margin:5px 7px 0;padding:3px 6px 3px 4px;background:linear-gradient(#060e3c,#0a1858);border:1px solid #3fc8ff;border-radius:6px;box-shadow:inset 0 0 12px #000c;font-size:10px;line-height:1.15;text-shadow:1px 1px 0 #000}
+#chainbox .chl img{width:24px;height:34px;object-fit:cover;border:1px solid #fff8;border-radius:3px;flex:none}
+#chainbox .chl span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #chainbox .chl i{color:#ffd35c;font-style:normal;font-size:9px;flex:none;white-space:nowrap}
-#chainbox .chn{flex:none;width:17px;height:17px;border-radius:50%;background:#d8b43a;color:#111;text-align:center;line-height:17px;font-size:11px}
+#chainbox .chn{flex:none;width:16px;height:16px;transform:rotate(45deg);border:1.5px solid #7dffb0;background:linear-gradient(135deg,#0e4a34,#072018);display:flex;align-items:center;justify-content:center;margin:0 2px}
+#chainbox .chn b{transform:rotate(-45deg);font-size:10px;color:#b6ffd0}
 #chainbox .chl.neg{opacity:.55}
 #chainbox .chl.neg i{color:#ff7a5a}
-#chainbox .chl.done{opacity:.65}
-#chainbox .chl.hi{border-color:#ffd35c;background:#3a2f10ee;transform:scale(1.04)}
-body.duelLeve #chainbox,body.duelLeve #chainbox .chl{box-shadow:none}
-body.cfgCalm #chainbox .chl.hi{transform:none}
+#chainbox .chl.done{opacity:.6}
+#chainbox .chl.hi{border-color:#ffd35c;background:linear-gradient(#2a1a5c,#120a38);box-shadow:0 0 10px #ffd35c88,inset 0 0 12px #000c}
+#chainspot{position:absolute;left:0;right:0;top:38px;z-index:46;text-align:center;pointer-events:none}
+#chainspot .csb{display:inline-block;padding:5px 34px;font-size:14px;color:#ffd35c;background:linear-gradient(90deg,#0000,#5a1a8ae0 14%,#5a1a8ae0 86%,#0000);border-top:2px solid #d8f6;border-bottom:2px solid #d8f6;text-shadow:1px 1px 0 #000;white-space:nowrap}
+#chainspot .csc{display:block;margin:6px auto 0;width:68px;height:98px;object-fit:cover;border:2px solid #fff;border-radius:6px;box-shadow:0 0 18px #29d9,0 8px 16px #000c;animation:chpop .3s cubic-bezier(.2,1.15,.3,1)}
+#chainspot.neg .csc{filter:grayscale(.8) brightness(.7)}
+#chainspot .csn{display:inline-block;margin-top:6px;padding:3px 16px;font-size:13px;color:#fff;background:linear-gradient(90deg,#0000,#000a 14%,#000a 86%,#0000);white-space:nowrap;text-shadow:1px 1px 0 #000}
+#chainspot .csx{display:block;font-size:12px;color:#ff7a5a;letter-spacing:1px;text-shadow:1px 1px 0 #000}
+@keyframes chpop{from{opacity:0;transform:scale(1.45)}to{opacity:1;transform:scale(1)}}
+body.cfgCalm #chainspot .csc{animation:none}
+#ov.yv .yvrp{position:absolute;left:215px;top:306px;width:210px;height:28px;background:#000;border:1px solid #fff7;display:flex;align-items:center;justify-content:center;cursor:pointer;clip-path:polygon(10px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 10px);animation:yvp .5s cubic-bezier(.2,.9,.3,1) calc(1.25s + var(--el)) both}
+#ov.yv .yvrp i{position:absolute;left:0;top:0;width:10px;height:10px;background:#cdf72a;clip-path:polygon(0 0,100% 0,0 100%);opacity:.55}
+#ov.yv .yvrp b{font-size:14px;letter-spacing:1px;color:#e8eef8}
+#ov.yv .yvrp.sel{border-color:#cdf72a;background:#2a3a08;box-shadow:0 0 8px #cdf72a}
+#ov.yv .yvrp.sel i{opacity:1}
+#ov.yv .yvrp.sel b{color:#cdf72a}
 </style>
 <script>
 /* ===== JOGABILIDADE: corrente c/ timer, relâmpago, emotes, replay no fim ===== */
@@ -7196,33 +7212,52 @@ try{var _pg=pGame;window.pGame=function(b){
 /* ---- CORRENTE COMPLETA: pilha visível + animação de resolução ---- */
 window.chainBox=function(v){
  try{
-  var links=null,resolving=0,hi=-1;
-  if(v.chain&&v.chain.length){links=v.chain}
-  else if(v.cr&&v.cr.links&&v.cr.links.length){
-    var calm=document.body.classList.contains('cfgCalm');
-    var leve=document.body.classList.contains('duelLeve');
-    var step=calm?0:(leve?350:650);
-    var el=Date.now()-v.cr.t;
-    if(step===0){if(el>1100)return'';links=v.cr.links;resolving=1;hi=-2}
-    else{
-      var idx=Math.floor(el/step);
-      if(idx>=v.cr.links.length)return'';
-      links=v.cr.links;resolving=1;hi=links.length-1-idx;
-      if(window._crT!==v.cr.t||window._crI!==idx){window._crT=v.cr.t;window._crI=idx;
-        setTimeout(function(){try{draw()}catch(e){}},step+30)}
-    }
+  var calm=document.body.classList.contains('cfgCalm');
+  var leve=document.body.classList.contains('duelLeve');
+  var esc=function(x){return String(x).replace(/[<>&"]/g,'')};
+  var spot=function(L,j,tag){
+    var d=DB[L.id]||{n:'?'};var img='';try{img=imgU(d)}catch(e){}
+    return '<div id="chainspot"'+(L.neg&&tag==='res'?' class="neg"':'')+'>'+
+      '<span class="csb">Corrente '+(j+1)+'</span>'+
+      (img?'<img class="csc" src="'+img+'" alt="">':'')+
+      '<span class="csn">'+esc(d.n)+'</span>'+
+      (tag==='res'?(L.neg?'<span class="csx">\u2715 NEGADO</span>':'<span class="csx" style="color:#ffd35c">resolvendo</span>'):'')+
+      '</div>'};
+  var pile=function(links,resolving,hi){
+    var rows=links.map(function(L,j){
+      var d=DB[L.id]||{n:'?'};var img='';try{img=imgU(d)}catch(e){}
+      var cls='chl'+(L.neg?' neg':'')+(resolving&&(hi===-2||j>hi)?' done':'')+(resolving&&j===hi?' hi':'');
+      return '<div class="'+cls+'"><b class="chn"><b>'+(j+1)+'</b></b>'+
+        (img?'<img src="'+img+'" alt="">':'')+
+        '<span>'+esc(d.n)+'</span>'+(L.neg?'<i>\u2715 negado</i>':(resolving&&j===hi?'<i>resolvendo</i>':''))+'</div>';
+    }).join('');
+    return '<div id="chainbox"><div class="chh"><b>CORRENTE</b>'+(resolving?' \u2014 resolvendo':'')+'</div>'+rows+'</div>'};
+  /* construindo: elo novo aparece grande no centro, depois entra na pilha */
+  if(v.chain&&v.chain.length){
+    var links=v.chain;
+    var key=links.map(function(L){return L.id+':'+L.pl}).join(',');
+    var now=Date.now();
+    if(window._chKey!==key){window._chKey=key;window._chT=now;
+      if(!calm)setTimeout(function(){try{draw()}catch(e){}},(leve?380:700)+30)}
+    var dur=calm?0:(leve?380:700);
+    if(dur&&now-window._chT<dur)
+      return spot(links[links.length-1],links.length-1,'in')+pile(links,0,-1);
+    return pile(links,0,-1);
   }
-  if(!links||!links.length)return'';
-  var esc=s=>String(s).replace(/[<>&"]/g,'');
-  var rows=links.map(function(L,j){
-    var d=DB[L.id]||{n:'?'};
-    var cls='chl'+(L.neg?' neg':'')+(resolving&&(hi===-2||j>hi)?' done':'')+(resolving&&j===hi?' hi':'');
-    var img='';try{img=imgU(d)}catch(e){}
-    return '<div class="'+cls+'"><b class="chn">'+(j+1)+'</b>'+
-      (img?'<img src="'+img+'" alt="">':'')+
-      '<span>'+esc(d.n)+'</span>'+(L.neg?'<i>✕ negado</i>':(resolving&&j===hi?'<i>resolvendo</i>':''))+'</div>';
-  }).join('');
-  return '<div id="chainbox"><div class="chh">⛓ CORRENTE'+(resolving?' — resolvendo':'')+'</div>'+rows+'</div>';
+  window._chKey='';
+  /* resolvendo: cada elo volta ao centro, de tras pra frente */
+  if(v.cr&&v.cr.links&&v.cr.links.length){
+    var rl=v.cr.links;
+    if(calm){if(Date.now()-v.cr.t>1100)return'';return pile(rl,1,-2)}
+    var step=leve?420:800;
+    var idx=Math.floor((Date.now()-v.cr.t)/step);
+    if(idx>=rl.length)return'';
+    var hi=rl.length-1-idx;
+    if(window._crT!==v.cr.t||window._crI!==idx){window._crT=v.cr.t;window._crI=idx;
+      setTimeout(function(){try{draw()}catch(e){}},step+30)}
+    return spot(rl[hi],hi,'res')+pile(rl,1,hi);
+  }
+  return'';
  }catch(e){return''}
 };
 
@@ -7258,7 +7293,8 @@ try{var _va=vdAct;window.vdAct=function(i){
   return _vm(b)};
  var _ve=vdExtra;window.vdExtra=function(sel,me,op,ld,rd){var h=_ve(sel,me,op,ld,rd);
   var r=lastReplay();if(!r){if(!ui._rpWait){ui._rpWait=1;setTimeout(function(){ui._rpWait=0;try{draw()}catch(e){}},1500)}return h}
-  return h+'<div onpointerdown="event.stopPropagation();vdAct(4)" style="position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:9;padding:6px 18px;border:2px solid '+(sel===4?'#ffd35c':'#d8b43a88')+';border-radius:12px;background:#101018f2;color:#ffd35c;font-size:14px;font-weight:bold;cursor:pointer">⏪ Assistir replay</div>'};
+  if(sel===4)h=h.replace('left:190px;top:268px','left:190px;top:310px');
+  return h+'<div class="yvrp'+(sel===4?' sel':'')+'" onpointerdown="event.stopPropagation();vdAct(4)"><i></i><b>Assistir replay</b></div>'};
 }catch(e){console.error('replayfim',e)}
 /* sair do replay volta pro histórico (comportamento existente) — ok */
 })();
