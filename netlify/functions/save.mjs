@@ -19,6 +19,8 @@ const KEYS = {
   ycgSaved: 32768, ycgSel: 8, ycgProg: 65536, ycgRec: 4096, ycgNick: 64,
   ycgAcc: 4096, ycgField: 8, ycgBotStars: 8192, ycgPfAv: 64, ycgPfBn: 64,
   ycgZone: 8, ycgCfgX: 8192,
+  // colecao/campanha/tutorial/boas-vindas acompanham o jogador de aparelho
+  ycgAlbum: 32768, ycgCampanha: 4096, ycgTutorial: 8, ygWelcome: 16,
 };
 const json = (o, s = 200, extra = {}) =>
   new Response(JSON.stringify(o), {
@@ -74,7 +76,7 @@ function validData(data) {
       }
     }
   }
-  for (const k of ["ycgProg", "ycgRec", "ycgAcc", "ycgBotStars", "ycgCfgX"]) {
+  for (const k of ["ycgProg", "ycgRec", "ycgAcc", "ycgBotStars", "ycgCfgX", "ycgAlbum", "ycgCampanha"]) {
     if (data[k] === undefined) continue;
     let o;
     try { o = JSON.parse(data[k]); } catch { return false; }
