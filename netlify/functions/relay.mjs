@@ -26,7 +26,7 @@
 // NÃO conectam mais pelo relay; o P2P deles continua funcionando.
 import { getStore } from "@netlify/blobs";
 
-const ROOM_RE = /^ycg-([A-Z0-9]{5}|qm-[1-4])$/;
+const ROOM_RE = /^ycg-([A-Z0-9]{5}|qm-[1-8])$/;
 const SID_RE = /^[a-z0-9]{8,24}$/;
 const HEX64_RE = /^[0-9a-f]{64}$/;
 const TTL = 15 * 60 * 1000; // mensagens velhas são ignoradas e limpas
@@ -163,7 +163,8 @@ export const createHandler = (storeFn) => async (req, context) => {
     }
     out.sort((a, b) => a.t - b.t || a.seq - b.seq);
     // descoberta: só o rabo da fila basta pra achar o parceiro atual
-    return json({ msgs: sid ? out.slice(0, 50) : out.slice(-30) });
+    // all=1: hub do anfitrião lê todos os convidados (jogador+espectadores)
+    return json({ msgs: sid ? out.slice(0, 50) : q.get("all") === "1" ? out.slice(-200) : out.slice(-30) });
   }
 
   return json({ error: "método" }, 405);

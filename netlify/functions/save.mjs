@@ -18,7 +18,7 @@ const PREV_KEY_MS = 30 * 24 * 3600 * 1000;
 const KEYS = {
   ycgSaved: 32768, ycgSel: 8, ycgProg: 65536, ycgRec: 4096, ycgNick: 64,
   ycgAcc: 4096, ycgField: 8, ycgBotStars: 8192, ycgPfAv: 64, ycgPfBn: 64,
-  ycgZone: 8,
+  ycgZone: 8, ycgCfgX: 8192,
 };
 const json = (o, s = 200, extra = {}) =>
   new Response(JSON.stringify(o), {
@@ -59,9 +59,22 @@ function validData(data) {
         total += q;
       }
       if (total > 80) return false;
+      if (deck.x !== undefined) { // extras fora do deck principal
+        if (!deck.x || typeof deck.x !== "object" || Array.isArray(deck.x)) return false;
+        const xe = Object.entries(deck.x);
+        if (xe.length > 80) return false;
+        let xt = 0;
+        for (const [id, q] of xe) {
+          const n = Number(id);
+          if (!Number.isInteger(n) || n < 0 || n > 2000 ||
+              !Number.isInteger(q) || q < 1 || q > 30) return false;
+          xt += q;
+        }
+        if (xt > 120) return false;
+      }
     }
   }
-  for (const k of ["ycgProg", "ycgRec", "ycgAcc", "ycgBotStars"]) {
+  for (const k of ["ycgProg", "ycgRec", "ycgAcc", "ycgBotStars", "ycgCfgX"]) {
     if (data[k] === undefined) continue;
     let o;
     try { o = JSON.parse(data[k]); } catch { return false; }
