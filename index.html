@@ -811,7 +811,7 @@ body::before{content:'';position:fixed;inset:0;background:var(--bgblur,none) cen
 .subi.sel{color:#ffd35c;background:linear-gradient(90deg,#2749b8cc,#0a1a4a66);border-color:#ffd35c88;box-shadow:inset 3px 0 0 #ffd35c}
 </style>
 <style>/* pad menor só nas listas em paisagem: o pad grande cobria o comeco das linhas; titulo/menu e retrato ficam confortaveis */
-body.t.lst #pad{--s:calc(min(40px,10.5vh)*var(--padK,1))!important}
+body.t.lst #pad{--s:calc(min(55px,15vh)*var(--padK,1))!important}
 body.t.bigpad #pad{--s:calc(min(55px,15vh)*var(--padK,1))}
 @media (orientation:portrait){body.t #pad,body.t.lst #pad{--s:calc(min(15vw,64px)*var(--padK,1))!important}}
 body.t .subp{left:26px;right:26px}
@@ -5285,8 +5285,12 @@ const dkPent=(c,l,t)=>{const s=dkSt(c),N=['Ataque','Defesa','Magia','Armadilha',
 function pDeck(b){const u=ui,n=SV.length;
 if(u.bld){if(window.bldKey)bldKey(b);return}
 if(u.insp){if(inspScroll(b))return;if(b=='A'||b=='B')u.insp=null;return}
-if(u.dc!=null){const g=SV[u.di-1]?dkG(SV[u.di-1]):[],L=g.length,hf=Math.ceil(L/2);if(!L){u.dc=null;return}
-if(b=='U')u.dc=Math.max(0,u.dc-1);if(b=='D')u.dc=Math.min(L-1,u.dc+1);if(b=='R'&&u.dc+hf<L)u.dc+=hf;if(b=='L'){if(u.dc>=hf)u.dc-=hf;else u.dc=null}
+if(u.dc!=null){const g=SV[u.di-1]?dkG(SV[u.di-1]):[];if(!g.length){u.dc=null;return}
+const cols=[d=>d.t=='m',d=>d.t=='s'||d.t=='f',d=>d.t=='t'].map(f=>g.map((r,k)=>DB[r[0]]&&f(DB[r[0]])?k:-1).filter(k=>k>=0)).filter(c=>c.length);
+let ci=cols.findIndex(c=>c.includes(u.dc));if(ci<0){ci=0;u.dc=cols[0][0]}let ri=cols[ci].indexOf(u.dc);
+if(b=='U')ri=Math.max(0,ri-1);if(b=='D')ri=Math.min(cols[ci].length-1,ri+1);
+if(b=='R')ci=Math.min(cols.length-1,ci+1);if(b=='L'){if(ci==0){u.dc=null;return}ci--}
+u.dc=cols[ci][Math.min(ri,cols[ci].length-1)];
 if(b=='B')u.dc=null;if(b=='A')u.insp={id:+g[u.dc][0]};return}
 if(u.dm){const m=u.dm,L=m.ph?2:m.it.length,k=u.di-1;if(b=='U')m.i=(m.i+L-1)%L;if(b=='D')m.i=(m.i+1)%L;if(b=='B'){u.dm=null;return}
 if(b=='A'){if(m.ph){if(m.i==0){SV.splice(k,1);if(SI>k)SI--;else if(SI==k)SI=0;if(SI>=SV.length)SI=0;saveSV();u.di=Math.min(u.di,SV.length)}u.dm=null}
