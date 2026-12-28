@@ -25,7 +25,7 @@ self.addEventListener("fetch", (e) => {
       caches.match(e.request).then((hit) =>
         hit ||
         fetch(e.request).then((res) => {
-          if (res.ok) {
+          if (res.status === 200) { // 206 (audio) nao entra no cache
             const copy = res.clone();
             caches.open(CACHE).then((c) => c.put(e.request, copy));
           }
