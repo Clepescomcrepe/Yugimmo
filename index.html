@@ -9133,6 +9133,7 @@ setInterval(function(){
  try{
   if(document.hidden)return;
   if(typeof V==='undefined'||!V||ui.scr!=='game'){lpShown={};lpAlvo={};return}
+  if(lpShown.lp4===V.lp&&lpShown.lp1===V.olp)return; /* parado: nao acorda o DOM a cada 50ms */
   [['lp4',V.lp],['lp1',V.olp]].forEach(function(pair){
    var el=$(pair[0]);if(!el)return;
    var alvo=+pair[1];
@@ -10140,4 +10141,71 @@ body:has(#ygDuelsCta) .hint{display:none!important}
 .mdsg span{overflow:hidden;text-overflow:ellipsis}
 #ygBld .bMsg{white-space:normal!important}
 </style>
+<style id="perf60Css">
+/* ===== 60 FPS: custo continuo fora, mesma cara =====
+   Regra: nada animando box-shadow/filter/background-position em loop;
+   pulso vira opacity/transform (compositor), brilho vira camada estatica. */
+/* fundo girando: camada menor (600px cobre o palco) e sem will-change eterno */
+#stage::before{width:600px;height:600px;margin:-300px 0 0 -300px;will-change:auto;contain:strict}
+/* vitoria/derrota: sem backdrop blur de tela cheia (fundo um tico mais escuro compensa) */
+#ov.yv{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#0a160c88}
+#ov.yv::before{width:600px;height:600px;margin:-300px 0 0 -300px}
+/* cursor: pulso em transform, nao em box-shadow */
+#cu{animation:perfCu .5s ease-in-out infinite alternate!important}
+@keyframes perfCu{from{transform:scale(1)}to{transform:scale(1.045)}}
+/* zona alvo: sombra estatica + outline piscando (paint minusculo) */
+.tl.zf{animation:bl .45s infinite alternate!important}
+/* selecoes que pulsavam sombra: sombra fixa no pico, pulso leve de opacidade do brilho */
+.cpbt.sel{animation:none!important;box-shadow:0 0 12px #ffd35c,inset 0 0 8px #fff6}
+.tHL{animation:perfOp .6s ease-in-out infinite alternate!important}
+#ygPost .ygPulse{animation:perfOp 1.6s ease-in-out infinite!important}
+@keyframes perfOp{from{opacity:.55}to{opacity:1}}
+/* foil Div/Xyz: sem mix-blend (blend forca recomposicao da carta todo frame);
+   gradiente ja tem alfa, visual praticamente igual */
+.fc.hD::after,.fc.hB::after{mix-blend-mode:normal!important}
+/* corrente: sem drop-shadow SVG animado junto do dash */
+#chainfx .chline .links{filter:none!important}
+/* fundo de cartas do menu: colunas sem will-change (160 imgs em camadas = memoria/fill) */
+#mbg .mcol{will-change:auto}
+/* aba oculta / fora de tela: congela animacao CSS (JS ja pausa via rAF) */
+body.perfPaused *,body.perfPaused *::before,body.perfPaused *::after{animation-play-state:paused!important}
+/* qualidade adaptativa: aparelho que nao segura 60 perde so o custo continuo
+   (fundo girando, foil animado, blend, blur) — layout e arte intactos */
+body.perfLow #stage::before{animation:none!important}
+body.perfLow .fc.hD::after,body.perfLow .fc.hB::after{animation:none!important;opacity:.5}
+body.perfLow #mbg .mcol{animation:none!important}
+body.perfLow .ttgl,body.perfLow .ttrn,body.perfLow .ttfan u{animation:none!important}
+body.perfLow #ov.yv::before{animation:none!important}
+body.perfLow #stage *{mix-blend-mode:normal!important}
+body.perfLow .cerFx *{filter:none!important}
+body.duelLeve .cerFx *{filter:none!important}
+/* Leve crava 60: alem do que ja tinha, mata fundo girando e foil animado */
+body.duelLeve #stage::before{display:none!important}
+body.duelLeve .fc.hD::after,body.duelLeve .fc.hB::after{animation:none!important;opacity:.35}
+body.duelLeve #chainfx .chline .links{animation:none!important}
+body.duelLeve .pkho,body.duelLeve .pkholo,body.duelLeve .pkgls{animation:none!important}
+</style>
+<script>/* 60 FPS: pausa fora de tela + qualidade adaptativa.
+   Mede janelas de 2s; duas seguidas abaixo de 48 FPS ligam body.perfLow
+   (so custo continuo, sem mudar a cara). Nao mexe na config do jogador. */
+(function(){
+ if(window.__perf60)return;window.__perf60=1;
+ document.addEventListener('visibilitychange',function(){
+   document.body.classList.toggle('perfPaused',document.hidden);});
+ var frames=0,last=performance.now(),bad=0;
+ function loop(now){
+   frames++;
+   if(now-last>=2000){
+     var fps=frames*1000/(now-last);frames=0;last=now;
+     if(!document.hidden&&!document.body.classList.contains('perfLow')){
+       if(fps<48){if(++bad>=2)document.body.classList.add('perfLow')}
+       else bad=0;
+     }
+   }
+   requestAnimationFrame(loop);
+ }
+ requestAnimationFrame(loop);
+ window.perfLowOn=function(){return document.body.classList.contains('perfLow')};
+})();
+</script>
 </body></html>
