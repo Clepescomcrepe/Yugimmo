@@ -811,7 +811,7 @@ body::before{content:'';position:fixed;inset:0;background:var(--bgblur,none) cen
 .subi.sel{color:#ffd35c;background:linear-gradient(90deg,#2749b8cc,#0a1a4a66);border-color:#ffd35c88;box-shadow:inset 3px 0 0 #ffd35c}
 </style>
 <style>/* pad menor só nas listas em paisagem: o pad grande cobria o comeco das linhas; titulo/menu e retrato ficam confortaveis */
-body.t.lst #pad{--s:calc(min(40px,10.5vh)*var(--padK,1))!important}
+body.t.lst #pad{--s:calc(min(55px,15vh)*var(--padK,1))!important}
 body.t.bigpad #pad{--s:calc(min(55px,15vh)*var(--padK,1))}
 @media (orientation:portrait){body.t #pad,body.t.lst #pad{--s:calc(min(15vw,64px)*var(--padK,1))!important}}
 body.t .subp{left:26px;right:26px}
@@ -2038,7 +2038,7 @@ function capOf(i){const d=DB[i];return d&&(d.exo!=null||d.msg!=null)?1:3}
 function validDeck(gd){if(!Array.isArray(gd)||gd.length!=40)return false;const c={};for(const i of gd){if(!Number.isInteger(i)||!DB[i])return false;c[i]=(c[i]||0)+1;if(c[i]>capOf(i))return false}return true}
 const ssOk=d=>!!d&&d.t=='m'&&d.r!='Div'&&!d.xyz&&!d.sfu&&!d.fused&&!d.lev&&!d.alu&&!d.rit&&!d.exn&&d.exo==null&&d.msg==null;
 function validView(d){if(!d||typeof d!='object'||Array.isArray(d))return false;const arr=(a,n)=>Array.isArray(a)&&a.length<=n;const num=v=>typeof v=='number'&&isFinite(v);return arr(d.hand,20)&&arr(d.mon,5)&&arr(d.sp,5)&&arr(d.om,5)&&arr(d.os,5)&&num(d.lp)&&num(d.olp)&&arr(d.log,40)&&d.log.every(x=>typeof x=='string')&&typeof d.turn=='boolean'}
-function newPack(tema,fixo){PD={};PX={};const a=[];if(fixo)fixo.forEach(i=>{PD[i]=(PD[i]||0)+1;a.push(i)});else if(tema)ljTema(tema,a);const _xm=tema?(tema.xmax==null?2:tema.xmax):99;while(a.length<40){const i=IDS[Math.random()*IDS.length|0],d_=DB[i];if(tema&&(d_.exo!=null||d_.msg!=null))continue;if(tema&&((d_.xyz&&a.filter(j=>DB[j].xyz).length>=_xm)||(d_.r=='Div'&&a.filter(j=>DB[j].r=='Div').length>=(tema.mestre?4:2))))continue;if((PD[i]||0)<capOf(i)){PD[i]=(PD[i]||0)+1;a.push(i)}}
+function newPack(tema,fixo){PD={};PX={};const a=[];if(fixo)fixo.forEach(i=>{PD[i]=(PD[i]||0)+1;a.push(i)});else if(tema)ljTema(tema,a);const _xm=tema?(tema.xmax==null?2:tema.xmax):99;while(a.length<40){const i=IDS[Math.random()*IDS.length|0],d_=DB[i];if(tema&&!tema.mestre&&(d_.exo!=null||d_.msg!=null))continue;if(tema&&!tema.mestre&&((d_.xyz&&a.filter(j=>DB[j].xyz).length>=_xm)||(d_.r=='Div'&&a.filter(j=>DB[j].r=='Div').length>=2)))continue;if((PD[i]||0)<capOf(i)){PD[i]=(PD[i]||0)+1;a.push(i)}}
 // 1) rolagem de bônus: chance de trocar 1 carta do pacote por uma peça que ainda falta
 for(const c of (fixo?[]:COLS)){
   const got=colGet(c.k),miss=c.p.filter(x=>!got.includes(x)&&!a.some(i=>c.of(DB[i])===x));
@@ -4796,7 +4796,7 @@ const LJ_TEMAS=[{n:'Toon',d:'Cartas Toon e suas travessuras',k:6,f:c=>/toon/i.te
 {n:'Humanos',d:'Gente de carne e osso',k:4,f:c=>ljTy(c,'humano')},
 {n:'Exodia',d:'As partes do Proibido são difíceis de achar',k:1,raro:1,col:1,pr:600,f:c=>!!c.exo},
 {n:'Mensagens',d:'As 5 Mensagens são raríssimas',k:1,raro:1,col:1,pr:600,f:c=>c.msg!=null},
-{n:'Mestre',d:'Divindades, Xyz e os ases dos mestres do duelo',k:4,max:16,xmax:6,mestre:1,f:c=>c.r=='Div'||!!c.xyz||LJ_AS.includes(c.n)}];
+{n:'Mestre',d:'Pacote geral: pode vir qualquer carta do jogo',k:10,max:40,xmax:99,mestre:1,f:c=>true}];
 const ljSem=()=>Math.floor((Date.now()/864e5+3)/7),ljDias=()=>(ljSem()+1)*7-3-Math.floor(Date.now()/864e5);
 const ljDiaN=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 const ljFalta=()=>{const d=new Date(),ms=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)-d,h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return h>0?h+'h'+String(m).padStart(2,'0'):m+'min'};
@@ -4807,10 +4807,10 @@ const ex=LJ_TEMAS.filter(t=>t.raro&&ljPool(t).length);if(ex.length&&rnd()<.15)l[
 const ms=LJ_TEMAS.find(t=>t.mestre);return ms?[ms].concat(l):l}
 // enche parte do baralho de 40 com cartas do tema, respeitando o limite de cópias
 function ljTema(t,a){const max=t.col?40:(t.max||t.k*4),p=ljPool(t),xm=t.xmax==null?2:t.xmax,L=t.lim,nx=f=>a.filter(j=>f(DB[j])).length;
-for(let n=0;n<800&&a.length<max;n++){const i=p[Math.random()*p.length|0],d=DB[i];if((PD[i]||0)>=capOf(i)||(d.r=='Div'&&Math.random()<.8))continue;
-if(!t.col&&(d.exo!=null||d.msg!=null))continue;
-if(d.xyz&&nx(c=>c.xyz)>=xm)continue;
-if(d.r=='Div'&&nx(c=>c.r=='Div')>=(t.mestre?4:2))continue;
+for(let n=0;n<800&&a.length<max;n++){const i=p[Math.random()*p.length|0],d=DB[i];if((PD[i]||0)>=capOf(i)||(!t.mestre&&d.r=='Div'&&Math.random()<.8))continue;
+if(!t.col&&!t.mestre&&(d.exo!=null||d.msg!=null))continue;
+if(!t.mestre&&d.xyz&&nx(c=>c.xyz)>=xm)continue;
+if(!t.mestre&&d.r=='Div'&&nx(c=>c.r=='Div')>=2)continue;
 if(L&&L[0](d)&&nx(L[0])>=L[1])continue;
 if(t.col){if(Math.random()<.2&&!PD[i]){PD[i]=1;a.push(i)}if(n>p.length*2)break;continue}PD[i]=(PD[i]||0)+1;a.push(i)}}
 const MNI=(()=>{const w=p=>'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';return{
@@ -4855,7 +4855,7 @@ return `<div onpointerdown="event.stopPropagation();ljCardTap(${i})" style="posi
 function lojaHTML(){const u=ui,tab=u.ljt||0;let corpo;
 if(tab==1)corpo=ljEstHTML();else if(tab==2)corpo=ljAccHTML();
 else corpo=`<div style="position:absolute;left:18px;top:58px;font-size:12px;border-left:3px solid #ffd35c;padding-left:6px">Pacotinhos do Dia — Mestre sempre na loja · os outros trocam em ${ljFalta()}</div>`+ljSemana().map((t,i)=>{const arte=(t.mestre?['O Obelisco','Super Tengen Toppa','Mago Negro'].map(n=>IDS.find(id=>DB[id]&&DB[id].n===n)).filter(id=>id!=null):ljPool(t).filter(id=>DB[id].img).slice(0,3));
-return `<div onpointerdown="event.stopPropagation();ljCardTap(${i})" style="position:absolute;left:${14+i*206}px;top:80px;width:198px;height:224px;box-sizing:border-box;border:${i==u.lj?'3px solid #ffd35c':'2px solid #ffffff44'};${i==u.lj?'box-shadow:0 0 14px #ffd35caa;':''};border-radius:10px;overflow:hidden;background:linear-gradient(#000 40%,${t.mestre?'#3a2a05':'#0b1440'})"><div style="padding:5px 8px;background:#000;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.mestre?'★ ':''}${t.n}${t.raro?' <span style="color:#ffd35c">(Raro)</span>':''}</div><div style="display:flex;height:92px;gap:2px">${arte.map(id=>`<span style="flex:1;background:url(${imgU(DB[id])}) center 25%/cover;transform:skewX(-10deg) scale(1.08)"></span>`).join('')}</div><div style="padding:5px 8px;font-size:10px;line-height:12px;height:56px;overflow:hidden">${t.d}. Até ${ljTemaMax(t)} das 40 são do tema, o resto é sorteado geral.<br><span style="color:#9fdcff">Do tema na sua coleção: ${ljTemaOwn(t)}</span></div><div style="text-align:center;margin-top:6px"><span style="display:inline-block;padding:4px 8px;font-size:11px;background:#ffffff22;border-radius:4px;white-space:nowrap">4 pacotinhos × 10 · ${ljGema}<b style="color:#ffd35c">${num0(t.pr||LJ_PRECO)}</b></span></div></div>`}).join('');
+return `<div onpointerdown="event.stopPropagation();ljCardTap(${i})" style="position:absolute;left:${14+i*206}px;top:80px;width:198px;height:224px;box-sizing:border-box;border:${i==u.lj?'3px solid #ffd35c':'2px solid #ffffff44'};${i==u.lj?'box-shadow:0 0 14px #ffd35caa;':''};border-radius:10px;overflow:hidden;background:linear-gradient(#000 40%,${t.mestre?'#3a2a05':'#0b1440'})"><div style="padding:5px 8px;background:#000;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.mestre?'★ ':''}${t.n}${t.raro?' <span style="color:#ffd35c">(Raro)</span>':''}</div><div style="display:flex;height:92px;gap:2px">${arte.map(id=>`<span style="flex:1;background:url(${imgU(DB[id])}) center 25%/cover;transform:skewX(-10deg) scale(1.08)"></span>`).join('')}</div><div style="padding:5px 8px;font-size:10px;line-height:12px;height:56px;overflow:hidden">${t.mestre?t.d+'. Todas as 40 são sorteadas entre as '+ljPool(t).length+' cartas do jogo.':t.d+'. Até '+ljTemaMax(t)+' das 40 são do tema, o resto é sorteado geral.'}<br><span style="color:#9fdcff">${t.mestre?'Na sua coleção':'Do tema na sua coleção'}: ${ljTemaOwn(t)}</span></div><div style="text-align:center;margin-top:6px"><span style="display:inline-block;padding:4px 8px;font-size:11px;background:#ffffff22;border-radius:4px;white-space:nowrap">4 pacotinhos × 10 · ${ljGema}<b style="color:#ffd35c">${num0(t.pr||LJ_PRECO)}</b></span></div></div>`}).join('');
 return `<div style="position:absolute;left:14px;top:7px;font-weight:bold">Loja</div><div style="position:absolute;right:48px;top:6px;padding:2px 10px;background:#ffffff22;border-radius:4px;font-size:12px">${ljGema}${num0(moedas.saldo())} Gemas</div><div class="pgtabs">${LJ_TABS.map((n,i)=>`<span class="${i==tab?'on':''}" onpointerdown="event.stopPropagation();ljTabTap(${i})">${n}</span>`).join('')}</div>${corpo}<div style="position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:12px;color:#ff8">${u.ljm||''}</div><div class="hint">${['←→ aba · ↑↓ pacote · A ver e comprar · B voltar','←→ aba · ↑↓ deck estrutural · A ver a lista e comprar · B voltar','←→ aba · ↑↓ acessório · A comprar/equipar · B voltar'][tab]||'←→ aba · B voltar'}</div>`}
 function ljTabTap(i){ui.ljt=i;ui.ljm='';ui.lj=Math.min(ui.lj||0,i==1?1:2);try{draw()}catch(e){}}
 function ljCardTap(i){if(ui.lj!==i){ui.lj=i;try{draw()}catch(e){}}else{try{pLoja('A')}catch(e){if(e&&e.tq)throw e;console.error(e)}try{draw()}catch(e){}}}
@@ -4876,8 +4876,9 @@ if(est){
   'Comprar o deck',abrir);
 }else{
  ljConfirmar(pr,'Pacote '+t.n,
-  '4 pacotinhos de 10 cartas sorteadas (40 no total). Até '+ljTemaMax(t)+' são do tema '+t.n
-  +' ('+ljPool(t).length+' cartas possíveis do tema; você já tem '+ljTemaOwn(t)+' delas), o resto é sorteado geral. '
+  (t.mestre?'4 pacotinhos de 10 cartas sorteadas (40 no total). Pacote geral: pode vir qualquer uma das '+ljPool(t).length+' cartas do jogo (você já tem '+ljTemaOwn(t)+' delas). '
+  :'4 pacotinhos de 10 cartas sorteadas (40 no total). Até '+ljTemaMax(t)+' são do tema '+t.n
+  +' ('+ljPool(t).length+' cartas possíveis do tema; você já tem '+ljTemaOwn(t)+' delas), o resto é sorteado geral. ')
   +'Pode vir carta repetida e extras de fusão num pacotinho a mais. As cartas entram na coleção e você salva o deck ao abrir.',
   'Comprar o pacote',abrir);
 }}
@@ -5285,8 +5286,12 @@ const dkPent=(c,l,t)=>{const s=dkSt(c),N=['Ataque','Defesa','Magia','Armadilha',
 function pDeck(b){const u=ui,n=SV.length;
 if(u.bld){if(window.bldKey)bldKey(b);return}
 if(u.insp){if(inspScroll(b))return;if(b=='A'||b=='B')u.insp=null;return}
-if(u.dc!=null){const g=SV[u.di-1]?dkG(SV[u.di-1]):[],L=g.length,hf=Math.ceil(L/2);if(!L){u.dc=null;return}
-if(b=='U')u.dc=Math.max(0,u.dc-1);if(b=='D')u.dc=Math.min(L-1,u.dc+1);if(b=='R'&&u.dc+hf<L)u.dc+=hf;if(b=='L'){if(u.dc>=hf)u.dc-=hf;else u.dc=null}
+if(u.dc!=null){const g=SV[u.di-1]?dkG(SV[u.di-1]):[];if(!g.length){u.dc=null;return}
+const cols=[d=>d.t=='m',d=>d.t=='s'||d.t=='f',d=>d.t=='t'].map(f=>g.map((r,k)=>DB[r[0]]&&f(DB[r[0]])?k:-1).filter(k=>k>=0)).filter(c=>c.length);
+let ci=cols.findIndex(c=>c.includes(u.dc));if(ci<0){ci=0;u.dc=cols[0][0]}let ri=cols[ci].indexOf(u.dc);
+if(b=='U')ri=Math.max(0,ri-1);if(b=='D')ri=Math.min(cols[ci].length-1,ri+1);
+if(b=='R')ci=Math.min(cols.length-1,ci+1);if(b=='L'){if(ci==0){u.dc=null;return}ci--}
+u.dc=cols[ci][Math.min(ri,cols[ci].length-1)];
 if(b=='B')u.dc=null;if(b=='A')u.insp={id:+g[u.dc][0]};return}
 if(u.dm){const m=u.dm,L=m.ph?2:m.it.length,k=u.di-1;if(b=='U')m.i=(m.i+L-1)%L;if(b=='D')m.i=(m.i+1)%L;if(b=='B'){u.dm=null;return}
 if(b=='A'){if(m.ph){if(m.i==0){SV.splice(k,1);if(SI>k)SI--;else if(SI==k)SI=0;if(SI>=SV.length)SI=0;saveSV();u.di=Math.min(u.di,SV.length)}u.dm=null}
