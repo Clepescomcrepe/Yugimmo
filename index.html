@@ -12068,4 +12068,36 @@ html.cam-md #bp .pile,html.cam-top #bp .pile{left:calc(100% + 8px)}
 html.cam-md #bp .epile,html.cam-top #bp .epile{left:-54px}
 html.cam-top #bp .eg{top:48px!important}html.cam-top #bp .pg{top:144px!important}html.cam-top #bp .pd{top:190px!important}
 </style>
+<style>
+#phases{position:absolute;left:50%;top:72px;transform:translateX(-50%);display:flex;gap:3px;font-size:8px;text-align:center;z-index:5;pointer-events:none}
+#phases i{width:62px;font-style:normal;padding:2px 0;border-radius:4px;border:1px solid #6aa8ff66;background:#050818d9;color:#8fa6d6}
+#phases.me i.on{background:#ffd35c;border-color:#fff3b0;color:#1a1200;font-weight:700}
+#phases.op i.on{background:#e0485a;border-color:#ff9aa6;color:#fff;font-weight:700}
+</style>
+<script>
+/* Ritmo do duelo: indicador de fase e respiro nas jogadas do bot.
+   Só apresentação: as regras de turno não mudam. */
+(function(){
+ var turno=null,fimAte=0,botTurno=0;
+ setInterval(function(){
+  var e=document.getElementById('phases'),F=document.getElementById('stage');
+  if(!F||ui.scr!=='game'||!V||V.win!=null||V.rp||V.cf!=null||ui.rpl){if(e)e.remove();turno=null;fimAte=0;return}
+  if(turno!==null&&V.turn!==turno)fimAte=Date.now()+900;
+  turno=V.turn;
+  if(!e){e=document.createElement('div');e.id='phases';e.innerHTML='<i>PRINCIPAL</i><i>BATALHA</i><i>FIM</i>';F.appendChild(e)}
+  var f=Date.now()<fimAte?2:ui.atk!=null?1:0;
+  e.className=V.turn?'me':'op';
+  [].forEach.call(e.children,function(x,k){x.className=k===f?'on':''});
+ },120);
+ var kick=window.botKick;
+ window.botKick=function(){
+  if(bot&&St&&St.turn===1&&!(window.TUTON)){
+   /* 1ª jogada espera o aviso de turno aparecer; as seguintes, a animação */
+   var novo=botTurno!==(St.xturn||0);botTurno=St.xturn||0;
+   if(!botTmr)window.__sumUntil=Math.max(window.__sumUntil||0,performance.now()+(novo?2100:1100));
+  }
+  return kick.apply(this,arguments);
+ };
+})();
+</script>
 </body></html>
