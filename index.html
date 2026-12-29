@@ -7111,9 +7111,13 @@ setInterval(()=>{if(H.on&&(typeof ui=='undefined'||ui.scr!='game'||!V))close()},
 Object.defineProperty(H,'ev',{get:()=>ev});H.rec=rec;H.reset=reset;H.open=open;H.close=close;H.key=key;
 return H})();
 
+/* ritmo das jogadas: 1 = velocidade antiga; maior = mais lento */
+const RITMO=1.45,laterBase=later,mvBase=mv,flyBase=fly;
 function fxDiff(o,n,oR){try{HX.rec(o,n)}catch(e){console.error("hx",e)}const G=$('gl'),el=u=>G.querySelector(`[data-u="${u}"]`),lo=LOC(o),ln=LOC(n),pl=G.querySelectorAll('.pile .mc'),
 hd={x:285,y:300,w:44,h:56},top={x:290,y:-70,w:44,h:56},cen={x:255,y:100,w:110,h:130},pr=(()=>{const e=G.querySelector('.pile.pd .mc');return e?rect(e):hd})(),gr=(()=>{const e=G.querySelector('.pile.pg .mc');return e?rect(e):hd})();let T=250;const ev=n.ev;const GP=gyPlan(o,n,lo,ln);let gi=0;
 const sd=lastFxN!==null&&n.fx&&(n.fx.n+':'+n.fx.id+':'+(n.fx.u||0)+':'+(n.fx.kind||''))!==lastFxN&&DB[n.fx.id]&&(DB[n.fx.id].t=='s'||DB[n.fx.id].t=='t')?DB[n.fx.id]:null,SE=sd&&SPFX[sd.n]||null,SM=SE&&SE.m||null;
+/* magias/armadilhas com cena própria (sd) mantêm o tempo original, para não descasar */
+const K=sd?1:RITMO,later=(ms,f)=>laterBase(ms*K,f),mv=(e,ks,d,done,ease,dl)=>mvBase(e,ks,d*K,done,ease||'cubic-bezier(.4,0,.2,1)',(dl||0)*K),fly=(real,a,b,d,glow,dl,inv)=>flyBase(real,a,b,d*K,glow,(dl||0)*K,inv);
 let tm=null;if(sd&&sd.t=='t'){const rem=Object.keys(lo).filter(u=>!ln[u]&&(lo[u].z=='sp'||lo[u].z=='os')).map(u=>lo[u]);if(rem.some(q=>q.z=='sp'&&q.c.id==n.fx.id))tm=true;else if(rem.some(q=>q.z=='os'))tm=false;else tm=!n.turn}
 const X=sd?spCtx(n,o,pr,gr,cen,hd,tm):null;
 if(sd){T=SPD0+(SE?SE.imp:700);if(n.lp!=o.lp)setLP('lp4',o.lp);if(n.olp!=o.olp)setLP('lp1',o.olp);const pc0=o.pc||[];X.pact=(n.pc||[]).filter(u=>!pc0.includes(u)).map(u=>el(u)).filter(e=>e).map(rect)}
@@ -12082,7 +12086,7 @@ html.cam-top #bp .eg{top:48px!important}html.cam-top #bp .pg{top:144px!important
  setInterval(function(){
   var e=document.getElementById('phases'),F=document.getElementById('stage');
   if(!F||ui.scr!=='game'||!V||V.win!=null||V.rp||V.cf!=null||ui.rpl){if(e)e.remove();turno=null;fimAte=0;return}
-  if(turno!==null&&V.turn!==turno)fimAte=Date.now()+900;
+  if(turno!==null&&V.turn!==turno)fimAte=Date.now()+1300;
   turno=V.turn;
   if(!e){e=document.createElement('div');e.id='phases';e.innerHTML='<i>PRINCIPAL</i><i>BATALHA</i><i>FIM</i>';F.appendChild(e)}
   var f=Date.now()<fimAte?2:ui.atk!=null?1:0;
@@ -12094,7 +12098,7 @@ html.cam-top #bp .eg{top:48px!important}html.cam-top #bp .pg{top:144px!important
   if(bot&&St&&St.turn===1&&!(window.TUTON)){
    /* 1ª jogada espera o aviso de turno aparecer; as seguintes, a animação */
    var novo=botTurno!==(St.xturn||0);botTurno=St.xturn||0;
-   if(!botTmr)window.__sumUntil=Math.max(window.__sumUntil||0,performance.now()+(novo?2100:1100));
+   if(!botTmr)window.__sumUntil=Math.max(window.__sumUntil||0,performance.now()+(novo?2600:1400));
   }
   return kick.apply(this,arguments);
  };
