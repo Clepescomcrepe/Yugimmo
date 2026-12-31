@@ -135,3 +135,106 @@ button,.op,[role="button"]{outline-offset:3px}
   #stage::after{box-shadow:inset 0 0 45px #0009!important}
   .hudBar{border-radius:6px!important}
 }
+
+
+
+/* ===== Master Duel polish: menu, panels and interaction states ===== */
+#stage .ttl{
+  color:#f8df9a!important;
+  font-family:Georgia,"Times New Roman",serif;
+  font-weight:900;
+  letter-spacing:1.4px;
+  text-shadow:0 2px 0 #4b3519,0 4px 0 #111827,0 0 12px #e9b94d99,0 0 30px #4aa9e866!important;
+}
+#stage .mn{
+  color:#e9f3ff;
+  text-shadow:0 2px 3px #020817,0 0 12px #5abfff44;
+}
+#stage .subh{
+  color:#f7d98c!important;
+  text-shadow:0 2px 4px #000,0 0 12px #dba84966;
+  letter-spacing:1px;
+}
+#stage .subbk{
+  border:1px solid #b8d8ef!important;
+  border-radius:7px!important;
+  background:linear-gradient(180deg,#294f78,#10233e)!important;
+  color:#f6f8ff!important;
+  box-shadow:0 3px 0 #050b18,0 5px 12px #0009,inset 0 1px 0 #ffffff35!important;
+}
+#stage .subl{
+  color:#9edcff!important;
+  text-shadow:0 1px 3px #000;
+}
+#stage .op,
+#stage .subi,
+#stage .campBtn,
+#stage .ygRow button,
+#stage .mdbt span,
+#stage .pgmb,
+#stage .pga1,#stage .pga2,#stage .pga3{
+  border:1px solid #6fa9d0!important;
+  border-radius:7px!important;
+  background:linear-gradient(180deg,#244b76 0%,#102746 55%,#09172c 100%)!important;
+  color:#f4f8ff!important;
+  box-shadow:0 3px 0 #040a15,0 5px 10px #0008,inset 0 1px 0 #ffffff2b!important;
+  transition:transform .14s ease,filter .14s ease,border-color .14s ease,box-shadow .14s ease;
+}
+#stage .op:hover,
+#stage .subi:hover,
+#stage .campBtn:hover,
+#stage .ygRow button:hover,
+#stage .mdbt span:hover{
+  filter:brightness(1.2);
+  border-color:#b9e7ff!important;
+  box-shadow:0 3px 0 #040a15,0 0 13px #5dcaff44,inset 0 1px 0 #ffffff45!important;
+}
+#stage .op:active,
+#stage .subi:active,
+#stage .campBtn:active,
+#stage .ygRow button:active,
+#stage .mdbt span:active{
+  transform:translateY(2px);
+  filter:brightness(1.12);
+  box-shadow:0 1px 0 #040a15,0 2px 5px #0008!important;
+}
+#stage .op.sel,#stage .op.on,
+#stage .subi.sel,#stage .subi.on,
+#stage .mdbt span.on{
+  border-color:#f4d58a!important;
+  background:linear-gradient(180deg,#80602b,#382812)!important;
+  color:#fff3c9!important;
+  box-shadow:0 0 0 1px #fff2,0 0 15px #f4c96a55,inset 0 1px 0 #fff5!important;
+}
+#stage .subp,#stage .pgl2,#stage .zrm,#stage .lve,#stage .albPn,
+#stage .ygBox,#stage .mdc,#stage .campPn{
+  backdrop-filter:blur(7px) saturate(1.12);
+}
+#stage .subp::before,#stage .ygBox::before,#stage .campPn::before{
+  content:"";
+  position:absolute;
+  inset:5px;
+  border:1px solid #d8edff16;
+  border-radius:inherit;
+  pointer-events:none;
+}
+#stage .bn{
+  border-color:#f2d58c!important;
+  background:linear-gradient(90deg,#07132600,#183c66f2 16%,#183c66f2 84%,#07132600)!important;
+  color:#ffe8ae!important;
+  text-shadow:0 2px 3px #000,0 0 15px #e8b84c99!important;
+}
+#stage .hint{color:#c5e4fa;text-shadow:0 1px 3px #000}
+#stage button:focus-visible,
+#stage [role="button"]:focus-visible,
+#stage .op:focus-visible{
+  outline:2px solid #ffe6a1!important;
+  outline-offset:3px!important;
+  box-shadow:0 0 0 4px #071326,0 0 18px #f4c96a88!important;
+}
+@media(hover:none){
+  #stage .op:hover,#stage .subi:hover,#stage .campBtn:hover{filter:none}
+}
+@media(prefers-reduced-motion:reduce){
+  #stage .op,#stage .subi,#stage .campBtn,#stage .ygRow button,#stage .mdbt span{transition:none!important}
+}
