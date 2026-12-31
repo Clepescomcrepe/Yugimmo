@@ -8,7 +8,7 @@
 //   este SW fura o cache nessa busca, atualizando a copia guardada.
 const SHELL = "yugimmo-shell-v3";
 const ASSETS = "yugimmo-assets-v1";
-const PRECACHE = ["/", "/manifest.webmanifest"];
+const PRECACHE = ["/", "/manifest.webmanifest", "/css/master-duel.css"];
 const PRECACHE_ASSETS = ["/assets/peerjs-1.5.4.min.js", "/assets/icon-192.png", "/assets/icon-512.png"];
 
 self.addEventListener("install", (e) =>
