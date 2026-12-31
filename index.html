@@ -4981,7 +4981,7 @@ const mechaV=m=>{try{const s=V.mon.includes(m)?V.mon:V.om;const mk=s.find(q=>q&&
 const _bu=new Map(),imgU=d=>{let u=_bu.get(d);if(!u){u=d.img&&d.img.indexOf('data:')==0?(()=>{try{const b=atob(d.img.slice(d.img.indexOf(',')+1)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return URL.createObjectURL(new Blob([a],{type:d.img.indexOf('data:image/jpeg')==0?'image/jpeg':'image/webp'}))}catch(e){return IMG+d.img}})():IMG+d.img;_bu.set(d,u)}return u};const _pre=new Set(),_pq=[];let _pn=0;const _pump=()=>{while(_pn<4&&_pq.length){const[u,dec]=_pq.shift();_pn++;try{const i=new Image();i.decoding='async';const dn=()=>{_pn--;setTimeout(_pump,24)};i.onload=()=>{if(dec&&i.decode)i.decode().catch(()=>{});dn()};i.onerror=dn;i.src=u}catch(e){_pn--}}},preloadImgs=(urls,dec)=>{for(const u of urls||[]){if(!u||_pre.has(u))continue;_pre.add(u);_pq.push([u,dec])}_pump()},preloadDeck=ids=>{try{preloadImgs([...new Set((ids||[]).map(id=>DB[id]&&DB[id].img?imgU(DB[id]):null).filter(Boolean))])}catch(e){}};
 const art=d=>d.img?`background:url(${imgU(d)}) ${d.ap||(d.xyz?'72% 4%':'center')}/cover`:`background:radial-gradient(circle at 50% 35%,hsl(${d.id*47%360},55%,50%),#101018)`;
 function cd(c,cl,cur,st){if(!c)return'';if(!c.id)return`<div class="${cl} bk" data-u="${c.u}"${st?` style="${st}"`:''}></div>`;const d=DB[c.id];
-const abv=d.n;const abvFs=d.n.length>24?6.5:d.n.length>17?7.5:8.5;return`<div class="${cl} k${d.rp?'RP':d.efeito?'E':d.xyz?(d.rxz?'X kXR':'X'):(d.ritual||d.rit||d.campo||d.lev||d.alu||d.exn)?'G':(d.fus||d.sfu||d.fused)?(d.fus?'R':d.r=='Div'?'D':'R'):d.r=='Div'?'D':(d.t=='m'&&!/^Sem habilidade/i.test(d.d||''))?'D':d.t}${cur?' cur':''}${c.gry?' gry':''}" data-u="${c.u}" title="${inspEsc(d.n)}"${st?` style="${st}"`:''}><span class="cnm" style="font-size:${abvFs}px">${inspEsc(abv)}</span><div class="ar" style="${art(d)}"></div>${d.t=='m'?`<i>⚔${Math.max(0,ta(c))}</i><i>❤${c.h}</i>`:`<em>${TY[d.t]}</em>`}${c.mk&&typeof c.mk=='object'&&Object.keys(c.mk).length?'<b class="mkseal" title="Marcadores: '+Object.entries(c.mk).map(([n,q])=>n+' x'+q).join(', ')+'">◆'+Object.values(c.mk).reduce((a,b)=>a+b,0)+'</b>':''}${c.used||c.rpA?'<b class="usd" title="Efeito já usado neste turno">usado</b>':''}${d.xyz&&c.xm&&c.xm.length?'<b class="xmb" title="Matérias Xyz">'+c.xm.length+'</b>':''}</div>`}
+const abv=d.n;const sd=d.t=='m'?Math.max(String(Math.max(0,ta(c))).length,String(c.h).replace(/\D/g,'').length)*2:0;const abvFs=d.n.length>24?6.5:d.n.length>17?7.5:8.5;return`<div class="${cl} k${d.rp?'RP':d.efeito?'E':d.xyz?(d.rxz?'X kXR':'X'):(d.ritual||d.rit||d.campo||d.lev||d.alu||d.exn)?'G':(d.fus||d.sfu||d.fused)?(d.fus?'R':d.r=='Div'?'D':'R'):d.r=='Div'?'D':(d.t=='m'&&!/^Sem habilidade/i.test(d.d||''))?'D':d.t}${cur?' cur':''}${c.gry?' gry':''}" data-u="${c.u}"${sd?` data-sd="${sd}"`:''} title="${inspEsc(d.n)}"${st?` style="${st}"`:''}><span class="cnm" style="font-size:${abvFs}px">${inspEsc(abv)}</span><div class="ar" style="${art(d)}"></div>${d.t=='m'?`<i>⚔${Math.max(0,ta(c))}</i><i>❤${c.h}</i>`:`<em>${TY[d.t]}</em>`}${c.mk&&typeof c.mk=='object'&&Object.keys(c.mk).length?'<b class="mkseal" title="Marcadores: '+Object.entries(c.mk).map(([n,q])=>n+' x'+q).join(', ')+'">◆'+Object.values(c.mk).reduce((a,b)=>a+b,0)+'</b>':''}${c.used||c.rpA?'<b class="usd" title="Efeito já usado neste turno">usado</b>':''}${d.xyz&&c.xm&&c.xm.length?'<b class="xmb" title="Matérias Xyz">'+c.xm.length+'</b>':''}</div>`}
 function board(){const m=[0,1,-1,2,3],ZL={0:'MAGIA·ARM.',1:'MONSTRO',2:'MONSTRO',3:'MAGIA·ARM.'};let h='';for(let b=0;b<5;b++){h+='<div class="rw">';for(let i=0;i<5;i++){const r=m[b],cu=r>=0&&ui.cur.r==r&&ui.cur.i==i,at=(r==2&&ui.atk==i)||(r==3&&ui.atk==10+i),tg=r==1&&ui.atk!=null&&ui.cur.r==1&&ui.cur.i==i,zf=!!(ui.zp&&V.turn&&r==ui.zp.r&&ui.zp.free.includes(i)),zc=r<0?' zfld':(r==1||r==2)?' zmon':' zsp';
 const inner=b==2?(i==2?(V.field?cd(V.field,'mc')+'<span class="zlb fld">'+inspEsc(DB[V.field.id].n)+(DB[V.field.id].f.incursao?' · faltam '+Math.ceil((5-(V.fieldN||1))/2)+' rodada(s)':'')+'</span>':'<span class="zlb fld">CAMPO</span>'):''):cd(cardAt(r,i),'mc');
 h+=`<div class="tl ${(b+i)%2?'x':'y'}${zc}${cu?' cur':''}${at?' at':''}${tg?' tgt':''}${zf?' zf':''}">${inner||(r>=0&&i==0?'<span class="zlb">'+ZL[r]+'</span>':'')}</div>`}h+='</div>'}return h}
@@ -12112,21 +12112,37 @@ body.duelLeve .fc.hD::after,body.duelLeve .fc.hB::after{animation:none!important
 body.duelLeve #chainfx .chline .links{animation:none!important}
 body.duelLeve .pkho,body.duelLeve .pkholo,body.duelLeve .pkgls{animation:none!important}
 </style>
-<script>/* 60 FPS: pausa fora de tela + qualidade adaptativa.
-   Mede janelas de 2s; duas seguidas abaixo de 48 FPS ligam body.perfLow
-   (so custo continuo, sem mudar a cara). Nao mexe na config do jogador. */
+<style id="fpsFix">
+/* FPS: perfLow congela TODA animacao infinita do duelo (estado parado, mesma cara);
+   perfLow2 = aparelho fraco: corta sombra/filtro/blur continuo igual ao Leve */
+body.perfLow #gl *,body.perfLow #gl *::before,body.perfLow #gl *::after,
+body.perfLow #cu,body.perfLow #cu::after,body.perfLow .tl.zf,body.perfLow .pcur,
+body.perfLow .charrow,body.perfLow .hudClk.urg,body.perfLow #letalSeal,
+body.perfLow .fcw .pkho,body.perfLow #hd .hc{animation:none!important}
+body.perfLow2 #stage *,body.perfLow2 #stage *::before,body.perfLow2 #stage *::after{box-shadow:none!important;text-shadow:none!important;filter:none!important;backdrop-filter:none!important;mix-blend-mode:normal!important}
+body.perfLow2 #stage{filter:none!important}
+body.duelLeve #cu,body.duelLeve .tl.zf,body.duelLeve .pcur{animation:none!important}
+</style>
+<script>/* 60 FPS: qualidade adaptativa em 2 estagios, so medindo no duelo.
+   Janelas de 1s: 2 seguidas <50 FPS ligam perfLow (congela animacao continua);
+   se continuar <42, perfLow2 corta sombra/filtro. Para de medir ao estabilizar. */
 (function(){
  if(window.__perf60)return;window.__perf60=1;
  document.addEventListener('visibilitychange',function(){
    document.body.classList.toggle('perfPaused',document.hidden);});
- var frames=0,last=performance.now(),bad=0;
+ var frames=0,last=performance.now(),bad=0,bad2=0,good=0;
+ function inDuel(){try{return typeof ui!=='undefined'&&ui.scr==='game'}catch(e){return false}}
  function loop(now){
    frames++;
-   if(now-last>=2000){
+   if(now-last>=1000){
      var fps=frames*1000/(now-last);frames=0;last=now;
-     if(!document.hidden&&!document.body.classList.contains('perfLow')){
-       if(fps<48){if(++bad>=2)document.body.classList.add('perfLow')}
-       else bad=0;
+     if(!document.hidden&&inDuel()){
+       var b=document.body.classList;
+       if(!b.contains('perfLow')){
+         if(fps<50){if(++bad>=2){b.add('perfLow');bad=0}}else bad=0;
+       }else if(!b.contains('perfLow2')){
+         if(fps<42){if(++bad2>=2){b.add('perfLow2');bad2=0}}else bad2=0;
+       }else if(fps>=55){if(++good>=8)return}else good=0;
      }
    }
    requestAnimationFrame(loop);
@@ -12728,23 +12744,7 @@ body.pe #hd .hc[data-sd="9"]>i,body.pe #hd .hc[data-sd="10"]>i{font-size:6.5px}
 .mc>i:nth-of-type(1),.hc>i:nth-of-type(1){padding-right:2px}
 .mc>i:nth-of-type(2),.hc>i:nth-of-type(2){padding-left:2px}
 </style>
-<script>
-/* marca quantos digitos ATK+Vida tem, pra fonte da pilula encolher e caber */
-(function(){
- var pend=false;
- function tag(){
-  pend=false;
-  document.querySelectorAll('.mc,.hc').forEach(function(e){
-   var is=e.querySelectorAll(':scope > i');if(is.length<2)return;
-   var d=Math.max(is[0].textContent.replace(/\D/g,'').length,is[1].textContent.replace(/\D/g,'').length)*2;
-   if(d&&e.dataset.sd!=d)e.dataset.sd=d;
-  });
- }
- function queue(){if(!pend){pend=true;requestAnimationFrame(tag)}}
- new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
- queue();
-})();
-</script>
+<!-- stats data-sd emitido direto em cd() (sem observer global: FPS) -->
 <script>
 /* modo de pe: barra touch (Voltar/START) dentro do palco; mecanicas intocadas */
 (function(){
@@ -12805,9 +12805,9 @@ body.pe #hd .hc[data-sd="9"]>i,body.pe #hd .hc[data-sd="10"]>i{font-size:6.5px}
   if(turno!==null&&V.turn!==turno)fimAte=Date.now()+1300;
   turno=V.turn;
   if(!e){e=document.createElement('div');e.id='phases';e.innerHTML='<i>PRINCIPAL</i><i>BATALHA</i><i>FIM</i>';F.appendChild(e)}
-  var f=Date.now()<fimAte?2:ui.atk!=null?1:0;
-  e.className=V.turn?'me':'op';
-  [].forEach.call(e.children,function(x,k){x.className=k===f?'on':''});
+  var f=Date.now()<fimAte?2:ui.atk!=null?1:0,cn=V.turn?'me':'op';
+  if(e.className!==cn)e.className=cn;
+  [].forEach.call(e.children,function(x,k){var c=k===f?'on':'';if(x.className!==c)x.className=c});
  },120);
  var kick=window.botKick;
  window.botKick=function(){
